@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unisolved — Smart AI Academic Planner & Student Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* GLOBAL STYLING SYSTEM ARCHITECTURE */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  :root {
+    --main-volt: #E4F277; 
+    --accent-pink: #F252BA; 
+    --accent-purple: #6232A6;
+    --tertiary-red: #F24957; 
+    --tertiary-orange: #F27405; 
+    --bg-dark: #07050a;
+    --bg-card: #120e1a; 
+    --border-subtle: #251f33; 
+    --text-light: #ffffff;
+    --text-dark: #000000; 
+    --text-muted: #9e95b0; 
+    --radius-lg: 16px;
+    --radius-md: 12px; 
+    --radius-sm: 8px; 
+    --transition: cubic-bezier(0.4, 0, 0.2, 1) 0.25s;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body { 
+    font-family: 'DM Sans', sans-serif; 
+    background: var(--bg-dark); 
+    color: var(--text-light); 
+    line-height: 1.5; 
+    min-height: 100vh; 
+    overflow-x: hidden; 
+  }
+
+  h1, h2, h3, h4, h5, h6, .brand-font { 
+    font-family: 'Oswald', sans-serif; 
+    text-transform: uppercase; 
+    letter-spacing: -0.01em; 
+  }
+  
+  /* FIXED CHANNELS NAV */
+  nav { 
+    position: sticky; top: 0; z-index: 100; 
+    background: rgba(7, 5, 10, 0.9); 
+    backdrop-filter: blur(20px); 
+    border-bottom: 1px solid var(--border-subtle); 
+    padding: 0 4rem; 
+    display: flex; align-items: center; justify-content: space-between; 
+    height: 72px; 
+  }
+  .nav-logo { font-size: 1.8rem; font-weight: 700; color: var(--text-light); text-decoration: none; }
+  .nav-logo span { color: var(--main-volt); }
+  .nav-links { display: flex; gap: 1.8rem; align-items: center; }
+  .nav-links a { 
+    font-size: 0.85rem; 
+    font-weight: 500; 
+    color: var(--text-muted); 
+    text-decoration: none; 
+    transition: var(--transition); 
+    text-transform: uppercase; 
+    font-family: 'Oswald', sans-serif; 
+    letter-spacing: 0.03em; 
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--main-volt); }
+  
+  .btn-nav {
+    background: var(--main-volt);
+    color: var(--text-dark) !important;
+    padding: 0.45rem 1.2rem;
+    border-radius: var(--radius-sm);
+    font-weight: 600 !important;
+  }
+  .btn-nav:hover { background: #fff; }
+
+  /* HERO SYSTEM */
+  .hero-container { 
+    max-width: 1400px; 
+    margin: 0 auto; 
+    padding: 5rem 4rem 3rem; 
+    display: grid; 
+    grid-template-columns: 1fr 1.1fr; 
+    gap: 4rem; 
+    align-items: center;
+  }
+  .hero-info .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(228, 242, 119, 0.1);
+    color: var(--main-volt);
+    border: 1px solid rgba(228, 242, 119, 0.2);
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 4px 14px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 1.5rem;
+    text-transform: uppercase;
+  }
+  .hero-badge::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--main-volt); animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  .hero-info h1 {
+    font-size: 4.5rem;
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+  }
+  .hero-info h1 em { font-style: normal; color: var(--main-volt); }
+  .hero-info p { font-size: 1.15rem; color: var(--text-muted); margin-bottom: 2.5rem; font-weight: 300; }
+  
+  .hero-actions { display: flex; gap: 1.2rem; align-items: center; flex-wrap: wrap; margin-bottom: 2.5rem; }
+  .btn-primary {
+    background: var(--main-volt);
+    color: var(--text-dark);
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 1rem 2.2rem;
+    border-radius: var(--radius-sm);
+    font-size: 1rem;
+    text-decoration: none;
+    transition: var(--transition);
+  }
+  .btn-primary:hover { background: #html; transform: translateY(-2px); box-shadow: 0 0 20px rgba(228, 242, 119, 0.3); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--text-light);
+    font-family: 'Oswald', sans-serif;
+    font-weight: 600;
+    text-transform: uppercase;
+    padding: 1rem 2rem;
+    border-radius: var(--radius-sm);
+    font-size: 1rem;
+    text-decoration: none;
+    border: 2px solid var(--border-subtle);
+    transition: var(--transition);
+  }
+  .btn-secondary:hover { background: rgba(255,255,255,0.05); border-color: var(--text-muted); }
+  
+  .hero-trust { display: flex; gap: 2rem; font-size: 0.85rem; color: var(--text-muted); font-family: 'Oswald', sans-serif; text-transform: uppercase; }
+  .hero-trust span::before { content: '✓ '; color: var(--main-volt); }
+
+  /* ANALYZER TOOL WORKSPACE */
+  .main-tool-panel { 
+    background: var(--bg-card); 
+    border: 2px solid var(--border-subtle); 
+    border-radius: var(--radius-lg); 
+    padding: 2.5rem; 
+  }
+  .main-tool-panel h3 { font-size: 1.3rem; margin-bottom: 1.5rem; color: #fff; display: flex; align-items: center; gap: 10px; }
+  
+  .file-drop-zone { 
+    border: 2px dashed rgba(255,255,255,0.15); 
+    background: rgba(0,0,0,0.3); 
+    border-radius: var(--radius-md); 
+    padding: 2.5rem 1.5rem; 
+    text-align: center; 
+    cursor: pointer; 
+    margin-bottom: 1.5rem; 
+    transition: var(--transition);
+  }
+  .file-drop-zone:hover, .file-drop-zone.dragover { border-color: var(--main-volt); background: rgba(228, 242, 119, 0.03); }
+  .file-drop-icon { font-size: 2.5rem; margin-bottom: 0.75rem; display: block; }
+  .file-drop-zone p { font-size: 0.95rem; font-weight: 500; color: #fff; margin-bottom: 0.25rem; }
+  .file-drop-zone span { font-size: 0.8rem; color: var(--text-muted); }
+  #file-input { display: none; }
+  #file-name-display { font-size: 0.85rem; color: var(--main-volt); font-family: 'Oswald', sans-serif; text-align: center; margin-bottom: 1rem; min-height: 20px; text-transform: uppercase; }
+
+  .form-label { font-family: 'Oswald', sans-serif; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.6rem; display: block; letter-spacing: 0.05em; }
+  
+  textarea { 
+    width: 100%; 
+    background: rgba(0,0,0,0.4); 
+    border: 1px solid var(--border-subtle); 
+    border-radius: var(--radius-sm); 
+    padding: 1.2rem; 
+    font-family: 'DM Sans', sans-serif; 
+    font-size: 0.9rem; 
+    color: var(--text-light); 
+    resize: vertical; 
+    min-height: 130px; 
+    line-height: 1.6; 
+    margin-bottom: 1.5rem; 
+    transition: var(--transition);
+  }
+  textarea:focus { outline: none; border-color: var(--main-volt); background: rgba(0,0,0,0.6); }
+  textarea::placeholder { color: rgba(255,255,255,0.25); }
+
+  .btn-compile { 
+    background: var(--main-volt); 
+    width: 100%; 
+    border: none; 
+    padding: 1.2rem; 
+    font-family: 'Oswald'; 
+    font-size: 1.1rem;
+    font-weight: 700; 
+    text-transform: uppercase; 
+    cursor: pointer; 
+    border-radius: var(--radius-sm);
+    color: var(--text-dark);
+    transition: var(--transition);
+  }
+  .btn-compile:hover:not(:disabled) { background: #fff; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(228, 242, 119, 0.2); }
+  .btn-compile:disabled { background: var(--border-subtle); color: var(--text-muted); cursor: not-allowed; }
+
+  /* ANALYSIS RESULTS LAYOUT */
+  .results-wrapper { max-width: 1400px; margin: 0 auto; padding: 2rem 4rem 5rem; display: none; }
+  .results-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 3rem; align-items: start; }
+  .results-panel { background: var(--bg-card); border: 2px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 2.5rem; }
+  .results-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-subtle); }
+  .results-header h3 { font-size: 1.5rem; color: #fff; }
+  .results-meta { font-family: 'Oswald', sans-serif; color: var(--text-muted); font-size: 0.85rem; }
+  
+  .result-body { font-size: 0.95rem; color: var(--text-muted); line-height: 1.8; }
+  .result-body h2 { font-size: 1.4rem; color: var(--main-volt); margin: 2rem 0 1rem; padding-bottom: 0.4rem; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .result-body h3 { font-size: 1.1rem; color: #fff; margin: 1.5rem 0 0.5rem; }
+  .result-body p { margin-bottom: 1rem; }
+  .result-body ul { list-style: none; margin-bottom: 1.5rem; }
+  .result-body li { margin-bottom: 0.6rem; position: relative; padding-left: 1.5rem; }
+  .result-body li::before { content: '⚡'; position: absolute; left: 0; color: var(--accent-pink); }
+  .result-body strong { color: #fff; font-weight: 500; }
+  
+  .btn-copy { background: transparent; border: 1px solid var(--border-subtle); color: var(--text-light); font-family: 'Oswald', sans-serif; text-transform: uppercase; font-size: 0.85rem; padding: 0.75rem 1.5rem; border-radius: var(--radius-sm); cursor: pointer; transition: var(--transition); margin-top: 1.5rem; }
+  .btn-copy:hover { background: #fff; color: var(--text-dark); }
+
+  /* SIMULATED TIMELINE SCREENSHOT OVERLAY CARD */
+  .timeline-visual-card { background: rgba(0,0,0,0.3); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+  .timeline-visual-card h4 { font-size: 1.1rem; color: #fff; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.5rem; }
+  .visual-task { background: var(--bg-card); border-left: 4px solid var(--accent-pink); border-radius: var(--radius-sm); padding: 1rem; display: flex; justify-content: space-between; align-items: center; }
+  .visual-task.orange { border-left-color: var(--tertiary-orange); }
+  .visual-task.volt { border-left-color: var(--main-volt); }
+  .visual-task-info strong { display: block; font-size: 0.9rem; color: #fff; }
+  .visual-task-info span { font-size: 0.75rem; color: var(--text-muted); }
+  .visual-badge { font-family: 'Oswald', sans-serif; font-size: 0.7rem; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; font-weight: 600; }
+  .visual-badge.critical { background: rgba(242, 73, 87, 0.15); color: var(--tertiary-red); }
+  .visual-badge.progress { background: rgba(242, 116, 5, 0.15); color: var(--tertiary-orange); }
+  .visual-badge.ready { background: rgba(228, 242, 119, 0.15); color: var(--main-volt); }
+
+  /* LOADING TRACK ENGINE */
+  .loading-panel { display: none; text-align: center; padding: 5rem 2rem; background: var(--bg-card); border: 2px solid var(--border-subtle); border-radius: var(--radius-lg); max-width: 600px; margin: 3rem auto; }
+  .spinner { width: 50px; height: 50px; border: 4px solid rgba(255,255,255,0.05); border-top-color: var(--main-volt); border-radius: 50%; animation: run 0.8s linear infinite; margin: 0 auto 1.5rem; }
+  @keyframes run { to { transform: rotate(360deg); } }
+  .loading-panel h4 { font-size: 1.2rem; color: #fff; margin-bottom: 0.5rem; }
+  .loading-panel p { font-size: 0.85rem; color: var(--text-muted); }
+
+  /* PROCESS SYSTEM ARCHITECTURE */
+  .process-section { max-width: 1400px; margin: 0 auto; padding: 4rem 4rem 2rem; }
+  .process-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin-top: 2rem; }
+  .process-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 2.5rem; transition: var(--transition); }
+  .process-card:hover { border-color: rgba(255,255,255,0.15); transform: translateY(-4px); }
+  .process-num { font-family: 'Oswald', sans-serif; font-size: 3rem; font-weight: 700; color: rgba(255,255,255,0.05); line-height: 1; margin-bottom: 0.5rem; transition: var(--transition); }
+  .process-card:hover .process-num { color: var(--main-volt); }
+  .process-card h3 { font-size: 1.2rem; color: #fff; margin-bottom: 0.75rem; }
+  .process-card p { font-size: 0.9rem; color: var(--text-muted); font-weight: 300; }
+
+  /* HUB CHANNELS SYSTEM ROW */
+  .hub-browser-section { max-width: 1400px; margin: 0 auto; padding: 4rem 4rem; }
+  .row-container { margin-bottom: 3.5rem; }
+  .row-title { font-size: 2.2rem; font-weight: 700; color: #fff; line-height: 1.1; }
+  .row-subtitle { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 2rem; font-weight: 300; }
+  .media-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.5rem; }
+  
+  /* REUSABLE PREMIUM CARD SYSTEM */
+  .unsolved-premium-card { 
+    background: var(--bg-card); 
+    border: 1px solid var(--border-subtle); 
+    border-radius: var(--radius-md); 
+    overflow: hidden; 
+    transition: var(--transition); 
+    display: flex; 
+    flex-direction: column; 
+    text-decoration: none; 
+    color: inherit; 
+  }
+  .unsolved-premium-card:hover { transform: translateY(-6px); border-color: rgba(255,255,255,0.2); }
+  .unsolved-thumbnail { 
+    position: relative; 
+    width: 100%; 
+    height: 150px; 
+    overflow: hidden; 
+    background: linear-gradient(135deg, var(--bg-dark) 0%, #171126 100%); 
+    display: flex; 
+    flex-direction: column; 
+    justify-content: space-between; 
+    padding: 1.25rem; 
+    border-bottom: 1px solid var(--border-subtle); 
+  }
+  .thumb-heading-graphic { font-family: 'Oswald', sans-serif; font-size: 1.3rem; font-weight: 600; color: #fff; z-index: 2; line-height: 1.1; }
+  .thumb-price-tag { align-self: flex-start; background: rgba(0,0,0,0.6); border: 1px solid var(--border-subtle); font-family: 'Oswald', sans-serif; font-size: 0.75rem; color: var(--main-volt); padding: 2px 8px; border-radius: 4px; }
+  .card-meta-details { padding: 1.25rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; }
+  .card-meta-details h4 { font-size: 1.05rem; color: #fff; }
+  .card-meta-details p { font-size: 0.8rem; color: var(--text-muted); font-weight: 300; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .action-trigger-text { color: var(--main-volt); font-family: 'Oswald', sans-serif; text-transform: uppercase; font-size: 0.85rem; display: flex; align-items: center; gap: 4px; transition: var(--transition); }
+  .unsolved-premium-card:hover .action-trigger-text { color: #fff; }
+
+  /* PRICING PLANS MATRICES */
+  #pricing-structure { max-width: 1400px; margin: 0 auto; padding: 4rem 4rem; border-top: 1px solid var(--border-subtle); }
+  .pricing-matrix { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin-top: 2.5rem; }
+  .matrix-tier-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 3rem 2.5rem; position: relative; display: flex; flex-direction: column; }
+  .matrix-tier-card.featured { border-color: var(--main-volt); background: linear-gradient(180deg, var(--bg-card) 0%, rgba(228,242,119,0.01) 100%); }
+  .tier-stream-badge { position: absolute; top: -12px; left: 2.5rem; background: var(--main-volt); color: var(--text-dark); font-family: 'Oswald', sans-serif; font-size: 0.7rem; font-weight: 700; padding: 3px 12px; border-radius: 4px; text-transform: uppercase; }
+  
+  .tier-name { font-family: 'Oswald', sans-serif; font-size: 1rem; color: var(--text-muted); margin-bottom: 1rem; }
+  .tier-price { font-family: 'Oswald', sans-serif; font-size: 3.5rem; font-weight: 700; color: #fff; line-height: 1; margin-bottom: 0.25rem; }
+  .tier-price span { font-size: 1.5rem; font-weight: 400; color: var(--text-muted); }
+  .tier-cycle { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 2rem; text-transform: uppercase; font-family: 'Oswald', sans-serif; }
+  
+  .tier-features { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 3rem; flex: 1; }
+  .tier-features li { font-size: 0.9rem; color: var(--text-muted); display: flex; align-items: center; gap: 10px; }
+  .tier-features li::before { content: '✓'; color: var(--main-volt); font-weight: bold; }
+  
+  .btn-select-tier { width: 100%; background: transparent; border: 2px solid var(--border-subtle); color: #fff; font-family: 'Oswald', sans-serif; font-weight: 700; text-transform: uppercase; padding: 1rem; border-radius: var(--radius-sm); cursor: pointer; transition: var(--transition); text-align: center; text-decoration: none; }
+  .btn-select-tier:hover { background: #fff; color: var(--text-dark); border-color: #fff; }
+  .matrix-tier-card.featured .btn-select-tier { background: var(--main-volt); color: var(--text-dark); border-color: var(--main-volt); }
+  .matrix-tier-card.featured .btn-select-tier:hover { background: #fff; border-color: #fff; }
+
+  /* BROADCAST SYSTEM CTA */
+  .broadcast-cta { background: linear-gradient(135deg, var(--accent-purple) 0%, var(--bg-dark) 100%); border-top: 1px solid var(--border-subtle); padding: 6rem 4rem; text-align: center; }
+  .broadcast-cta h2 { font-size: 3rem; color: #fff; margin-bottom: 1rem; }
+  .broadcast-cta p { font-size: 1.1rem; color: var(--text-muted); max-width: 600px; margin: 0 auto 2.5rem; font-weight: 300; }
+
+  /* Error Alert */
+  .error-alert { background: rgba(242, 73, 87, 0.1); border: 1px solid var(--tertiary-red); border-radius: var(--radius-sm); padding: 1rem; font-size: 0.85rem; color: var(--tertiary-red); margin-top: 1rem; display: none; font-family: 'Oswald', sans-serif; }
+
+  /* SYSTEM FOOTER TERMINAL */
+  footer { background: #000; color: var(--text-muted); padding: 4rem; text-align: center; border-top: 1px solid var(--border-subtle); }
+  footer p { font-size: 0.85rem; font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: 0.05em; }
+  footer a { color: var(--text-light); text-decoration: none; margin: 0 1rem; transition: var(--transition); }
+  footer a:hover { color: var(--main-volt); }
+
+  @media (max-width: 1024px) {
+    .hero-container { grid-template-columns: 1fr; gap: 3rem; padding: 3rem 2rem; }
+    .results-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .media-strip, .pricing-matrix, .process-grid { grid-template-columns: 1fr; }
+    nav { padding: 0 2rem; }
+    .hero-info h1 { font-size: 3.5rem; }
+    .process-section, .hub-browser-section, #pricing-structure { padding: 3rem 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">Uni<span>solved</span></a>
+  <div class="nav-links">
+    <a href="index.html" class="active">Dashboard</a>
+    <a href="youtube-hub.html">YouTube Hub</a>
+    <a href="stationery.html">Stationery Store</a>
+    <a href="templates.html">Templates</a>
+    <a href="library.html">Library</a>
+    <a href="lounge.html">Accountability</a>
+    <a href="#analyzer-portal" class="btn-nav">Launch Engine</a>
+  </div>
+</nav>
+
+<section class="hero-container">
+  <div class="hero-info">
+    <div class="hero-badge">Smart Academic Architecture</div>
+    <h1>Now Streaming:<br><em>Academic Control.</em></h1>
+    <p>Upload unstructured assessment matrices, chaotic project briefs, or system syllabi. Unsolved parses your execution timeline week-by-week using advanced structural analysis.</p>
+    <div class="hero-actions">
+      <a href="#analyzer-portal" class="btn-primary">Initialize Compiler ↓</a>
+      <a href="#process-architecture" class="btn-secondary">View Pipeline Spec</a>
+    </div>
+    <div class="hero-trust">
+      <span>Zero Prompting Skills Required</span>
+      <span>First Matrix Compile Free</span>
+      <span>Configured for SA Tertiary Channels</span>
+    </div>
+  </div>
+
+  <div class="main-tool-panel" id="analyzer-portal">
+    <h3>📥 MATRIX MATRIX CAPTURE</h3>
+    
+    <div class="file-drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+      <span class="file-drop-icon">📁</span>
+      <p>Drag program sheets or screenshots directly here</p>
+      <span>or browse local directories · PDF, DOCX, TXT, PNG</span>
+      <input type="file" id="file-input" accept=".pdf,.txt,.docx,.png,.jpg,.jpeg">
+    </div>
+    <div id="file-name-display"></div>
+
+    <label class="form-label" for="schedule-text">Or input unstructured script data:</label>
+    <textarea id="schedule-text" placeholder="Paste assessment matrix strings, WhatsApp stream coordinates, syllabus paths — anything with terminal execution dates. 
+
+Example:
+Module: Brand Strategy
+- ICE Task 1: Case study analysis (20%) — due 15 May
+- Assignment: Campaign proposal (40%) — due 13 June
+- Final Examination Architecture: 14 July"></textarea>
+
+    <label class="form-label" for="extra-context">Environmental Context Variables (Optional):</label>
+    <textarea id="extra-context" rows="2" placeholder="e.g. Managing parallel employment shifts, design focus streams, studio timetables..."></textarea>
+
+    <button class="btn-compile" id="analyze-btn" onclick="compileArchitecture()">
+      ✨ Compile Plan Architecture
+    </button>
+    <div class="error-alert" id="error-alert"></div>
+  </div>
+</section>
+
+<div class="loading-panel" id="loading-panel">
+  <div class="spinner"></div>
+  <h4>Parsing Structure Framework...</h4>
+  <p>AI engine is running full backward-mapping sequences on target milestones.</p>
+</div>
+
+<section class="results-wrapper" id="results-wrapper">
+  <div class="results-grid">
+    <div class="results-panel">
+      <div class="results-header">
+        <h3>📅 SYSTEM ROADMAP ARCHITECTURE</h3>
+        <span class="results-meta" id="result-meta"></span>
+      </div>
+      <div class="result-body" id="result-body"></div>
+      <button class="btn-copy" onclick="copyCompiledOutput()">⧉ Copy Stream to Terminal</button>
+    </div>
+
+    <div class="timeline-visual-card">
+      <h4>Visual Matrix Timeline Track</h4>
+      <div class="visual-task">
+        <div class="visual-task-info">
+          <strong>Research Phase Pipeline</strong>
+          <span>Target Deadline: Approaching inside 72 hrs</span>
+        </div>
+        <span class="visual-badge critical">Critical Priority</span>
+      </div>
+      <div class="visual-task orange">
+        <div class="visual-task-info">
+          <strong>Draft Design Framework</strong>
+          <span>Milestone Buffer: 11 Days remaining</span>
+        </div>
+        <span class="visual-badge progress">In Production</span>
+      </div>
+      <div class="visual-task volt">
+        <div class="visual-task-info">
+          <strong>Final Portfolio Infrastructure Compile</strong>
+          <span>Global Deadline: June 13 Grid Lock</span>
+        </div>
+        <span class="visual-badge ready">System Secure</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="process-section" id="process-architecture">
+  <h2 class="row-title">System Execution Pipeline</h2>
+  <div class="process-grid">
+    <div class="process-card">
+      <div class="process-num">01</div>
+      <h3>Ingest Chaotic Data</h3>
+      <p>Drop multi-format data matrices, screenshots, text blocks, or structured PDFs straight into the staging zone.</p>
+    </div>
+    <div class="process-card">
+      <div class="process-num">02</div>
+      <h3>Structural Extraction</h3>
+      <p>The core engine maps every deadline coordinate, weighting coefficient, and critical parameter instantly.</p>
+    </div>
+    <div class="process-card">
+      <div class="process-num">03</div>
+      <h3>Deploy Roadmap Architecture</h3>
+      <p>Receive an engineered, backward-mapped execution grid packed with conceptual creative recommendations.</p>
+    </div>
+  </div>
+</section>
+
+<section class="hub-browser-section">
+  <div class="row-container">
+    <h2 class="row-title">Explore Modules & Spaces</h2>
+    <p class="row-subtitle">Premium ecosystems configured explicitly to match student execution workflows.</p>
+    <div class="media-strip">
+      
+      <a href="youtube-hub.html" class="unsolved-premium-card">
+        <div class="unsolved-thumbnail">
+          <div class="thumb-heading-graphic">YOUTUBE HUB</div>
+          <span class="thumb-price-tag">STREAM ON DEMAND</span>
+        </div>
+        <div class="card-meta-details">
+          <h4>YouTube Hub</h4>
+          <p>Curated and filtered audio-visual resource streams mapped back to specific design and business thinking models.</p>
+          <span class="action-trigger-text">Stream Channel →</span>
+        </div>
+      </a>
+
+      <a href="stationery.html" class="unsolved-premium-card">
+        <div class="unsolved-thumbnail">
+          <div class="thumb-heading-graphic">GEAR PASS</div>
+          <span class="thumb-price-tag">AFFILIATE DIRECT</span>
+        </div>
+        <div class="card-meta-details">
+          <h4>Stationery Store</h4>
+          <p>Curated design setups, desk accessories, and minimalist physical workflow optimization layouts linked seamlessly.</p>
+          <span class="action-trigger-text">Browse Kits →</span>
+        </div>
+      </a>
+
+      <a href="templates.html" class="unsolved-premium-card">
+        <div class="unsolved-thumbnail">
+          <div class="thumb-heading-graphic">ASSETS</div>
+          <span class="thumb-price-tag">FROM R29</span>
+        </div>
+        <div class="card-meta-details">
+          <h4>Digital Templates</h4>
+          <p>Downloadable digital trackers, interactive Notion workspace templates, and printable canvas layout models.</p>
+          <span class="action-trigger-text">Get Assets →</span>
+        </div>
+      </a>
+
+      <a href="library.html" class="unsolved-premium-card">
+        <div class="unsolved-thumbnail">
+          <div class="thumb-heading-graphic">VAULT</div>
+          <span class="thumb-price-tag">FROM R49</span>
+        </div>
+        <div class="card-meta-details">
+          <h4>Guides & Books</h4>
+          <p>Comprehensive tactical frameworks written for South African students focusing on executing under high pressure parameters.</p>
+          <span class="action-trigger-text">Open Archive →</span>
+        </div>
+      </a>
+
+      <a href="lounge.html" class="unsolved-premium-card">
+        <div class="unsolved-thumbnail">
+          <div class="thumb-heading-graphic">LIVE LOUNGE</div>
+          <span class="thumb-price-tag">PREMIUM CHANNEL</span>
+        </div>
+        <div class="card-meta-details">
+          <h4>Accountability</h4>
+          <p>Peer check-in infrastructure and group coordination loops designed specifically for multi-tasking operators.</p>
+          <span class="action-trigger-text">Join Lounge →</span>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<section id="pricing-structure">
+  <h2 class="row-title">Access Configuration Pricing</h2>
+  <p class="row-subtitle">Engineered specifically to support student resource profiles. Zero hidden loops.</p>
+
+  <div class="pricing-matrix">
+    <div class="matrix-tier-card">
+      <div class="tier-name">Single Engine Run</div>
+      <div class="tier-price"><sub>R</sub>99</div>
+      <div class="tier-cycle">Once-off payment architecture</div>
+      <ul class="tier-features">
+        <li>1 Full matrix scheduling run</li>
+        <li>Backward-mapped timeline blueprint</li>
+        <li>Conceptual assignment directions</li>
+        <li>Local storage PDF configuration render</li>
+      </ul>
+      <a href="#analyzer-portal" class="btn-select-tier">Run Engine For R99</a>
+    </div>
+
+    <div class="matrix-tier-card featured">
+      <div class="tier-stream-badge">Most Configured</div>
+      <div class="tier-name">Full Semester Track</div>
+      <div class="tier-price"><sub>R</sub>299</div>
+      <div class="tier-cycle">Billed per active semester loop</div>
+      <ul class="tier-features">
+        <li>Unlimited scheduling compile calls</li>
+        <li>Full module portfolio integration</li>
+        <li>High priority processing bandwidth</li>
+        <li>Dynamic modification & deadline shifts</li>
+        <li>Unsolved premium resource integration</li>
+      </ul>
+      <a href="#analyzer-portal" class="btn-select-tier">Activate Semester Loop</a>
+    </div>
+
+    <div class="matrix-tier-card">
+      <div class="tier-name">Monthly Matrix Pass</div>
+      <div class="tier-price"><sub>R</sub>149</div>
+      <div class="tier-cycle">Continuous monthly subscription billing</div>
+      <ul class="tier-features">
+        <li>Unlimited compile processing passes</li>
+        <li>Uncapped database channel access</li>
+        <li>Curated reference video assets array</li>
+        <li>Pre-loaded architectural dashboard kits</li>
+        <li>Community loop accountability access</li>
+      </ul>
+      <a href="#analyzer-portal" class="btn-select-tier">Connect Monthly Stream</a>
+    </div>
+  </div>
+</section>
+
+<div class="broadcast-cta">
+  <h2>Initialize First Stream At Zero Cost.</h2>
+  <p>No card credentials needed. No initial profile authentication hoops. Run a target schedule profile blueprint instantly.</p>
+  <a href="#analyzer-portal" class="btn-primary" style="padding: 1.2rem 3rem;">Execute Free Ingest Phase →</a>
+</div>
+
+<footer>
+  <p>© 2026 Unisolved System Operations · Built for South African students · <a href="#">Security Protocol</a> · <a href="#">Sys Connection</a></p>
+</footer>
+
+<script>
+const CLAUDE_API_URL = "https://api.anthropic.com/v1/messages";
+
+const dropZone = document.getElementById('drop-zone');
+const fileInput = document.getElementById('file-input');
+const fileNameDisplay = document.getElementById('file-name-display');
+let uploadedFileContent = '';
+
+// Drag/Drop Interface Controllers
+dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dropZone.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file) ingestFileStream(file);
+});
+fileInput.addEventListener('change', () => { if (fileInput.files[0]) ingestFileStream(fileInput.files[0]); });
+
+function ingestFileStream(file) {
+  fileNameDisplay.textContent = '📎 STREAM INGEST: ' + file.name + ' — reading buffers...';
+  if (file.type === 'text/plain') {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      uploadedFileContent = e.target.result;
+      fileNameDisplay.textContent = '✓ LINKED DATA MATRIX: ' + file.name + ' LOAD SECURE';
+    };
+    reader.readAsText(file);
+  } else {
+    uploadedFileContent = '[Raw File Array Matrix: ' + file.name + ' — Proceed with manual script inputs below for exact target configuration extraction]';
+    fileNameDisplay.textContent = '✓ LINKED STREAM: ' + file.name + ' STAGED · Input supporting script data below';
+  }
+}
+
+function processMatrixFormatting(text) {
+  return text
+    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/^- (.+)$/gm, '<li>$1</li>')
+    .replace(/(<li>.*<\/li>\n?)+/gs, (m) => '<ul>' + m + '</ul>')
+    .replace(/\n\n/g, '</p><p>')
+    .replace(/^(?!<[hul])(.+)$/gm, (m) => m.trim() ? m : '')
+    .replace(/<p><\/p>/g, '');
+}
+
+async function compileArchitecture() {
+  const scheduleText = document.getElementById('schedule-text').value.trim();
+  const extraContext = document.getElementById('extra-context').value.trim();
+  const errorAlert = document.getElementById('error-alert');
+
+  errorAlert.style.display = 'none';
+
+  const combinedInputText = uploadedFileContent
+    ? uploadedFileContent + '\n\n' + scheduleText
+    : scheduleText;
+
+  if (!combinedInputText.trim()) {
+    errorAlert.textContent = 'SYSTEM FAULT: Input buffer empty. Paste script matrix or inject text document coordinates.';
+    errorAlert.style.display = 'block';
+    return;
+  }
+
+  // Trigger Interface Loading Configurations
+  document.getElementById('results-wrapper').style.display = 'none';
+  const loadingPanel = document.getElementById('loading-panel');
+  loadingPanel.style.display = 'block';
+
+  const btn = document.getElementById('analyze-btn');
+  btn.disabled = true;
+  btn.textContent = 'PROCESSING COMPILE ENGINE RUN...';
+
+  const systemPrompt = `You are an elite academic strategist and study coach, specializing in helping overwhelmed South African tertiary students who balance work, ministry, family, and their studies.
+
+Your job: Parse the student's messy schedule document and create a clear, actionable, motivating study roadmap.
+
+ALWAYS structure your response with these sections:
+## 📋 What I Found
+List every assignment, task, ICE task, or deadline you extracted. Format: **Task name** — Weight% — Due date
+
+## 🗓️ Your Priority Plan
+Order tasks by urgency. For each, write 2–3 sentences on what to do FIRST this week.
+
+## 📆 Week-by-Week Breakdown
+Create a backward-mapped schedule from now to the final due date. Break larger projects into: Research Phase → Draft Phase → Review Phase → Submission.
+
+## 💡 Creative Angles & Ideas
+For each major assignment, suggest 2–3 specific, original conceptual angles or approaches the student could take.
+
+## ⚡ Quick Wins
+List 3 things they can do TODAY to make progress.
+
+Tone: Professional, clinical, bold, yet warm, no-nonsense. Keep it practical for a student balancing a lot.`;
+
+  const userMessage = `Here is my academic schedule / assessment document:
+
+${combinedInputText}
+
+${extraContext ? `Extra context parameters: ${extraContext}` : ''}
+
+Please analyze this and create my complete study roadmap.`;
+
+  try {
+    const response = await fetch(CLAUDE_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1500,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: userMessage }]
+      })
+    });
+
+    if (!response.ok) {
+      const errData = await response.json().catch(() => ({}));
+      throw new Error(errData.error?.message || 'Interface stream error ' + response.status);
+    }
+
+    const data = await response.json();
+    const resultText = data.content?.map(b => b.text || '').join('') || '';
+
+    loadingPanel.style.display = 'none';
+    const resultsWrapper = document.getElementById('results-wrapper');
+    const resultBody = document.getElementById('result-body');
+    const resultMeta = document.getElementById('result-meta');
+
+    resultBody.innerHTML = processMatrixFormatting(resultText);
+    resultMeta.textContent = 'STREAM COMPILE: ' + new Date().toLocaleTimeString('en-ZA', { hour: '2-digit', minute: '2-digit' }) + ' SAST GRID';
+    resultsWrapper.style.display = 'block';
+
+    resultsWrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  } catch (err) {
+    loadingPanel.style.display = 'none';
+    errorAlert.textContent = 'CRITICAL LOG INTERRUPT: ' + err.message + ' · Ensure connection to target API terminal gates.';
+    errorAlert.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '✨ Compile Plan Architecture';
+  }
+}
+
+function copyCompiledOutput() {
+  const text = document.getElementById('result-body').innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.btn-copy');
+    btn.textContent = '✓ STREAM RECORDED TO CLIPBOARD';
+    setTimeout(() => { btn.textContent = '⧉ Copy Stream to Terminal'; }, 2000);
+  });
+}
+
+document.getElementById('schedule-text').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.ctrlKey) compileArchitecture();
+});
+</script>
+</body>
+</html>

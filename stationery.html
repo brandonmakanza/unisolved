@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unisolved — Stationery Store Console</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* GLOBAL STYLING SYSTEM ARCHITECTURE */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  :root {
+    --main-volt: #E4F277; 
+    --accent-pink: #F252BA; 
+    --accent-purple: #6232A6;
+    --tertiary-red: #F24957; 
+    --tertiary-orange: #F27405; 
+    --bg-dark: #07050a;
+    --bg-card: #120e1a; 
+    --border-subtle: #251f33; 
+    --text-light: #ffffff;
+    --text-dark: #000000; 
+    --text-muted: #9e95b0; 
+    --radius-lg: 16px;
+    --radius-md: 12px; 
+    --radius-sm: 8px; 
+    --transition: cubic-bezier(0.4, 0, 0.2, 1) 0.25s;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body { 
+    font-family: 'DM Sans', sans-serif; 
+    background: var(--bg-dark); 
+    color: var(--text-light); 
+    line-height: 1.5; 
+    min-height: 100vh; 
+    overflow-x: hidden; 
+  }
+
+  h1, h2, h3, h4, h5, h6, .brand-font { 
+    font-family: 'Oswald', sans-serif; 
+    text-transform: uppercase; 
+    letter-spacing: -0.01em; 
+  }
+  
+  /* FIXED CHANNELS NAV */
+  nav { 
+    position: sticky; top: 0; z-index: 100; 
+    background: rgba(7, 5, 10, 0.9); 
+    backdrop-filter: blur(20px); 
+    border-bottom: 1px solid var(--border-subtle); 
+    padding: 0 4rem; 
+    display: flex; align-items: center; justify-content: space-between; 
+    height: 72px; 
+  }
+  .nav-logo { font-size: 1.8rem; font-weight: 700; color: var(--text-light); text-decoration: none; }
+  .nav-logo span { color: var(--main-volt); }
+  .nav-links { display: flex; gap: 1.8rem; align-items: center; }
+  .nav-links a { 
+    font-size: 0.85rem; 
+    font-weight: 500; 
+    color: var(--text-muted); 
+    text-decoration: none; 
+    transition: var(--transition); 
+    text-transform: uppercase; 
+    font-family: 'Oswald', sans-serif; 
+    letter-spacing: 0.03em; 
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--main-volt); }
+  
+  .btn-nav {
+    background: var(--main-volt);
+    color: var(--text-dark) !important;
+    padding: 0.45rem 1.2rem;
+    border-radius: var(--radius-sm);
+    font-weight: 600 !important;
+  }
+  .btn-nav:hover { background: #fff; }
+
+  /* CAROUSEL HERO DISPLAY ARCHITECTURE */
+  .hero-carousel-container {
+    max-width: 1400px;
+    margin: 2rem auto 0;
+    padding: 0 4rem;
+    position: relative;
+  }
+  .carousel-viewport {
+    background: var(--bg-card);
+    border: 2px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    position: relative;
+    height: 460px;
+  }
+  .carousel-slide {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    align-items: center;
+    padding: 4rem;
+    background: linear-gradient(135deg, #120e1a 0%, #07050a 100%);
+  }
+  .carousel-slide.active {
+    opacity: 1;
+    visibility: visible;
+  }
+  .slide-info .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(228, 242, 119, 0.1);
+    color: var(--main-volt);
+    border: 1px solid rgba(228, 242, 119, 0.2);
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 4px 14px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 1.5rem;
+    text-transform: uppercase;
+  }
+  .slide-info h1 {
+    font-size: 3.8rem;
+    line-height: 0.95;
+    margin-bottom: 1.5rem;
+  }
+  .slide-info h1 em { font-style: normal; color: var(--main-volt); }
+  .slide-info p { font-size: 1.1rem; color: var(--text-muted); margin-bottom: 2rem; font-weight: 300; }
+  
+  /* GRAPHIC STUB IN PLACE OF IMAGE CAROUSEL SOURCE */
+  .slide-graphic-panel {
+    height: 100%;
+    width: 100%;
+    border-left: 1px solid var(--border-subtle);
+    background: linear-gradient(45deg, #171126 0%, #0a0712 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    padding: 2rem;
+  }
+  .graphic-main-icon { font-size: 5.5rem; margin-bottom: 1rem; }
+  .graphic-spec-box {
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    font-family: 'Oswald', sans-serif;
+    text-align: center;
+    max-width: 280px;
+  }
+  .graphic-spec-box div { font-size: 1.4rem; color: var(--accent-pink); font-weight: 700; }
+  .graphic-spec-box span { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; }
+
+  /* CAROUSEL NAVIGATION CONTROLS */
+  .carousel-nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(7, 5, 10, 0.8);
+    border: 1px solid var(--border-subtle);
+    color: #fff;
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    z-index: 10;
+    transition: var(--transition);
+  }
+  .carousel-nav-btn:hover { background: var(--main-volt); color: var(--text-dark); border-color: var(--main-volt); }
+  .btn-prev { left: 5.5rem; }
+  .btn-next { right: 5.5rem; }
+
+  .carousel-indicators {
+    position: absolute;
+    bottom: 1.5rem;
+    left: 4rem;
+    display: flex;
+    gap: 0.5rem;
+    z-index: 10;
+  }
+  .indicator-dot {
+    width: 24px; height: 4px;
+    background: var(--border-subtle);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .indicator-dot.active { background: var(--main-volt); width: 40px; }
+
+  /* QUICK TIPS FACULTY INSIGHTS BAR */
+  .faculty-tips-container {
+    max-width: 1400px;
+    margin: 3rem auto;
+    padding: 0 4rem;
+  }
+  .tips-wrapper {
+    background: linear-gradient(90deg, #1b122c 0%, #120e1a 100%);
+    border-left: 4px solid var(--accent-pink);
+    border-radius: var(--radius-md);
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1.5rem;
+  }
+  .faculty-tip-box h5 { font-size: 0.95rem; color: var(--main-volt); margin-bottom: 0.4rem; }
+  .faculty-tip-box p { font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; font-weight: 300; }
+
+  /* FILTER SYSTEM SWITCHBOARD */
+  .filter-station {
+    max-width: 1400px;
+    margin: 0 auto 2.5rem;
+    padding: 0 4rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+  }
+  .filter-label {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-right: 0.5rem;
+    letter-spacing: 0.05em;
+  }
+  .filter-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    padding: 0.5rem 1.2rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .filter-btn:hover { border-color: rgba(255,255,255,0.2); color: #fff; }
+  .filter-btn.active { background: var(--main-volt); color: var(--text-dark); border-color: var(--main-volt); font-weight: 600; }
+
+  /* STORE GRID CONTROLLERS */
+  .store-matrix-section {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 4rem 6rem;
+  }
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1.5rem;
+  }
+
+  /* PREMIUM UTILITY GEAR CARD ARCHITECTURE */
+  .gear-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    transition: var(--transition);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+  .gear-card:hover { transform: translateY(-5px); border-color: rgba(255,255,255,0.15); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+  
+  .gear-thumbnail {
+    height: 140px;
+    background: linear-gradient(135deg, #09060f 0%, #191326 100%);
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1rem;
+    position: relative;
+  }
+  .gear-index {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.15);
+    font-weight: 700;
+    align-self: flex-start;
+  }
+  .gear-visual-stub {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 2.5rem;
+  }
+  .cat-badge {
+    align-self: flex-end;
+    background: rgba(0,0,0,0.6);
+    border: 1px solid var(--border-subtle);
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.65rem;
+    color: var(--accent-pink);
+    padding: 1px 6px;
+    border-radius: 3px;
+    text-transform: uppercase;
+  }
+
+  .gear-details {
+    padding: 1.25rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .gear-details h4 {
+    font-size: 0.95rem;
+    color: #fff;
+    line-height: 1.3;
+    font-weight: 500;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .gear-procure-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto;
+    padding-top: 0.5rem;
+  }
+  .gear-tag-status {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.75rem;
+    color: var(--main-volt);
+    text-transform: uppercase;
+  }
+  .btn-procure {
+    background: transparent;
+    border: 1px solid var(--border-subtle);
+    color: #fff;
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .btn-procure:hover { background: #fff; color: var(--text-dark); border-color: #fff; }
+
+  /* COMPILER SYSTEM FOOTER TERMINAL */
+  footer { background: #000; color: var(--text-muted); padding: 4rem; text-align: center; border-top: 1px solid var(--border-subtle); }
+  footer p { font-size: 0.85rem; font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: 0.05em; }
+
+  @media (max-width: 1200px) {
+    .products-grid { grid-template-columns: repeat(4, 1fr); }
+    .tips-wrapper { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 960px) {
+    .products-grid { grid-template-columns: repeat(2, 1fr); }
+    .carousel-slide { grid-template-columns: 1fr; padding: 2rem; }
+    .slide-graphic-panel { display: none; }
+    .carousel-viewport { height: 360px; }
+    .slide-info h1 { font-size: 2.5rem; }
+    nav, .hero-carousel-container, .faculty-tips-container, .filter-station, .store-matrix-section { padding-left: 2rem; padding-right: 2rem; }
+    .btn-prev { left: 3.5rem; }
+    .btn-next { right: 3.5rem; }
+  }
+  @media (max-width: 640px) {
+    .products-grid { grid-template-columns: 1fr; }
+    .tips-wrapper { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">Uni<span>solved</span></a>
+  <div class="nav-links">
+    <a href="index.html">Dashboard</a>
+    <a href="youtube-hub.html">YouTube Hub</a>
+    <a href="stationery.html" class="active">Stationery Store</a>
+    <a href="templates.html">Templates</a>
+    <a href="library.html">Library</a>
+    <a href="lounge.html">Accountability</a>
+    <a href="index.html#analyzer-portal" class="btn-nav">Launch Engine</a>
+  </div>
+</nav>
+
+<section class="hero-carousel-container">
+  <button class="carousel-nav-btn btn-prev" onclick="shiftCarousel(-1)">◂</button>
+  <button class="carousel-nav-btn btn-next" onclick="shiftCarousel(1)">▸</button>
+  
+  <div class="carousel-viewport">
+    
+    <div class="carousel-slide active">
+      <div class="slide-info">
+        <div class="hero-badge">Featured Setup Essential</div>
+        <h1>Premium <em>Scientific</em> Engine.</h1>
+        <p>Engineered tracking systems require high precision calculation logic loops. Secure verified equipment built for rigorous tertiary examinations.</p>
+        <button class="btn-nav" style="border:none; cursor:pointer;" onclick="smoothScrollToCategory('ESSENTIALS')">Browse Essentials</button>
+      </div>
+      <div class="slide-graphic-panel">
+        <div class="graphic-main-icon">🧮</div>
+        <div class="graphic-spec-box">
+          <div>CASIO FX-991ZA Plus II</div>
+          <span>Approved Matrix Matrix Hardware</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="carousel-slide">
+      <div class="slide-info">
+        <div class="hero-badge">Architecture & Studio Elite</div>
+        <h1>Heavy Weight <em>Sketchbooks</em> Pad.</h1>
+        <p>180gsm acid-free architectural media configured specifically for mixed media portfolios, charcoal rendering vectors, and high-impact design conceptualization.</p>
+        <button class="btn-nav" style="border:none; cursor:pointer;" onclick="smoothScrollToCategory('ART_DESIGN')">Explore Studio Kits</button>
+      </div>
+      <div class="slide-graphic-panel">
+        <div class="graphic-main-icon">🎨</div>
+        <div class="graphic-spec-box">
+          <div>A3 Premium 120 Pages</div>
+          <span>FADA & EBE Approved Texture</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="carousel-slide">
+      <div class="slide-info">
+        <div class="hero-badge">Advanced Focus Hardware</div>
+        <h1>Sound Horizon <em>Muted</em> Gates.</h1>
+        <p>Block open-plan campus chatter and student cafeteria noise spikes. Hyper-focused internal tracking systems require total ambient management parameters.</p>
+        <button class="btn-nav" style="border:none; cursor:pointer;" onclick="smoothScrollToCategory('ADVANCED')">View Focus Gear</button>
+      </div>
+      <div class="slide-graphic-panel">
+        <div class="graphic-main-icon">🎧</div>
+        <div class="graphic-spec-box">
+          <div>ANC Active Mute Pass</div>
+          <span>40dB External Shield Architecture</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="carousel-indicators">
+    <div class="indicator-dot active" onclick="jumpToSlide(0)"></div>
+    <div class="indicator-dot" onclick="jumpToSlide(1)"></div>
+    <div class="indicator-dot" onclick="jumpToSlide(2)"></div>
+  </div>
+</section>
+
+<section class="faculty-tips-container">
+  <div class="tips-wrapper">
+    <div class="faculty-tip-box">
+      <h5>Engineering & Science</h5>
+      <p>Prioritise technical instruments, isometric matrices, and high-spec approved calculators for core loops.</p>
+    </div>
+    <div class="faculty-tip-box">
+      <h5>Art & Design</h5>
+      <p>Heavy grade drawing bases, precise craft scale edges, and mixed markers dictate early creative execution specs.</p>
+    </div>
+    <div class="faculty-tip-box">
+      <h5>Health Sciences</h5>
+      <p>Sterile protection shielding, physical diagnostics kits, and compact validation records parameters are critical.</p>
+    </div>
+    <div class="faculty-tip-box">
+      <h5>Commerce & Law</h5>
+      <p>Multi-layered highlighter streams, archival dividers, and high-speed fine writing tracks for case files analysis.</p>
+    </div>
+    <div class="faculty-tip-box">
+      <h5>Cape Town Weather Tip</h5>
+      <p>Invest in continuous document protective shields to counter sudden moisture and coastal storm shifts.</p>
+    </div>
+  </div>
+</section>
+
+<section class="filter-station">
+  <div class="filter-label">Sort Gear:</div>
+  <button class="filter-btn active" onclick="filterCatalog('ALL', this)">All Hardware (50)</button>
+  <button class="filter-btn" onclick="filterCatalog('ESSENTIALS', this)">Everyday Essentials</button>
+  <button class="filter-btn" onclick="filterCatalog('NOTE_ORG', this)">Organization & Notes</button>
+  <button class="filter-btn" onclick="filterCatalog('ENGINEERING_SCI', this)">Engineering & Sciences</button>
+  <button class="filter-btn" onclick="filterCatalog('ART_DESIGN', this)">Art, Design & Architecture</button>
+  <button class="filter-btn" onclick="filterCatalog('HEALTH_SCI', this)">Health & Medical</button>
+  <button class="filter-btn" onclick="filterCatalog('ADVANCED', this)">Advanced & Focus</button>
+</section>
+
+<section class="store-matrix-section">
+  <div class="products-grid" id="catalog-target-grid">
+    </div>
+</section>
+
+<footer>
+  <p>© 2026 Unisolved System Operations · Procurement Reference Links Automated Matrix Index</p>
+</footer>
+
+<script>
+// RAW DATA MATRICES CONTAINING THE 50 VERIFIED UTILITY SPECIFICATIONS
+const productCatalog = [
+  // General / Everyday Essentials (1-15)
+  { idx: 1, name: "A5 Lined Hardcover Journal", cat: "ESSENTIALS", icon: "📓" },
+  { idx: 2, name: "A4 Lined Softcover Note Book", cat: "ESSENTIALS", icon: "📝" },
+  { idx: 3, name: "A4 Heavy Duty Lever Arch File", cat: "ESSENTIALS", icon: "📁" },
+  { idx: 4, name: "Clear Plastic Document Sleeves (100 Pack)", cat: "ESSENTIALS", icon: "📄" },
+  { idx: 5, name: "Everyday Ballpoint Pens Assorted (Pack of 3)", cat: "ESSENTIALS", icon: "🖊️" },
+  { idx: 6, name: "Premium Fine Liners Creative Set", cat: "ESSENTIALS", icon: "🖋️" },
+  { idx: 7, name: "Vibrant Desk Highlighters (6 Colour Pack)", cat: "ESSENTIALS", icon: "🖍️" },
+  { idx: 8, name: "0.5mm Mechanical Pencil + Carbon Lead Refills", cat: "ESSENTIALS", icon: "✏️" },
+  { idx: 9, name: "Dust-Free Polymer Eraser + Twin Sharpener Duo", cat: "ESSENTIALS", icon: "🧼" },
+  { idx: 10, name: "Neon Sticky Notes Block Multipack", cat: "ESSENTIALS", icon: "🟨" },
+  { idx: 11, name: "Ultra-Thin Index Tabs Page Markers", cat: "ESSENTIALS", icon: "🔖" },
+  { idx: 12, name: "Dual Metric Shatterproof Ruler Set (15cm + 30cm)", cat: "ESSENTIALS", icon: "📏" },
+  { idx: 13, name: "Casio Scientific Calculator System", cat: "ESSENTIALS", icon: "🧮" },
+  { idx: 14, name: "High-Speed 128GB USB 3.2 Flash Drive", cat: "ESSENTIALS", icon: "💾" },
+  { idx: 15, name: "Shockproof Waterproof Laptop Sleeve Case", cat: "ESSENTIALS", icon: "💻" },
+
+  // Note-taking & Organisation (16-25)
+  { idx: 16, name: "A4 Spiral Perforated Wirebound Notebook", cat: "NOTE_ORG", icon: "📒" },
+  { idx: 17, name: "Quad-Grid Mathematics Notebook", cat: "NOTE_ORG", icon: "📊" },
+  { idx: 18, name: "Dual-Sided Revision Flashcards (Pack of 100)", cat: "NOTE_ORG", icon: "📇" },
+  { idx: 19, name: "Heavy Duty 2-Hole Steel Puncher", cat: "NOTE_ORG", icon: "🕳️" },
+  { idx: 20, name: "Desktop Steel Stapler + 26/6 Staples Block", cat: "NOTE_ORG", icon: "📎" },
+  { idx: 21, name: "Fast-Drying Dry Correction Tape Mechanism", cat: "NOTE_ORG", icon: "🩹" },
+  { idx: 22, name: "Expandable Multi-Compartment Stationery Pouch", cat: "NOTE_ORG", icon: "👝" },
+  { idx: 23, name: "Vertical Magazine Holders & File Organisers", cat: "NOTE_ORG", icon: "🗂️" },
+  { idx: 24, name: "Dry-Erase Academic Semester Wall Planner Board", cat: "NOTE_ORG", icon: "📅" },
+  { idx: 25, name: "Subject-Segregated Multi-Colour Filing Unit", cat: "NOTE_ORG", icon: "🗃️" },
+
+  // Engineering, Built Environment & Sciences (26-35)
+  { idx: 26, name: "Precision Engineering Drawing Compasses Set", cat: "ENGINEERING_SCI", icon: "📐" },
+  { idx: 27, name: "Technical Fineliner Ink Pens (0.3mm / 0.5mm / 0.7mm)", cat: "ENGINEERING_SCI", icon: "✒️" },
+  { idx: 28, name: "A3 Semitransparent Tracing Paper Pad", cat: "ENGINEERING_SCI", icon: "🧻" },
+  { idx: 29, name: "A4 Isometric Perspective Grid Layout Pad", cat: "ENGINEERING_SCI", icon: "🧱" },
+  { idx: 30, name: "Hardcover Laboratory Log Book & Practical Matrix", cat: "ENGINEERING_SCI", icon: "📕" },
+  { idx: 31, name: "Anti-Fog UV Laboratory Safety Goggles", cat: "ENGINEERING_SCI", icon: "🽟" },
+  { idx: 32, name: "Reinforced White Cotton Chemical Protective Lab Coat", cat: "ENGINEERING_SCI", icon: "🥼" },
+  { idx: 33, name: "True RMS Auto-Ranging Digital Multimeter Hardware", cat: "ENGINEERING_SCI", icon: "🔌" },
+  { idx: 34, name: "5m Heavy Duty Impact-Resistant Measuring Tape", cat: "ENGINEERING_SCI", icon: "⚙️" },
+  { idx: 35, name: "Rigid Hardboard Workspace Clipboard Guide", cat: "ENGINEERING_SCI", icon: "📋" },
+
+  // Art, Design, Architecture & Multimedia (36-42)
+  { idx: 36, name: "A4 Hardbound Artist Sketchbook (140gsm Base)", cat: "ART_DESIGN", icon: "🎨" },
+  { idx: 37, name: "Graded Sketching Graphite Pencils Set (HB to 6B)", cat: "ART_DESIGN", icon: "✏️" },
+  { idx: 38, name: "Alcohol-Based Architectural Greyscale Sketch Markers", cat: "ART_DESIGN", icon: "🖌️" },
+  { idx: 39, name: "A2 Self-Healing Cutting Mat + Safety Scalpel Array", cat: "ART_DESIGN", icon: "✂️" },
+  { idx: 40, name: "Weather-Shield Carry Strap Portfolio Presentation Case", cat: "ART_DESIGN", icon: "💼" },
+  { idx: 41, name: "Lightweight Portable Desktop Drafting Table Board", cat: "ART_DESIGN", icon: "🗄️" },
+  { idx: 42, name: "Entry-Level Digital Design Graphics Tablet & Stylus", cat: "ART_DESIGN", icon: "✍️" },
+
+  // Health Sciences, Pharmacy & Medical (43-47)
+  { idx: 43, name: "Pocket Human Anatomical Atlas & Spatial Reference", cat: "HEALTH_SCI", icon: "🫁" },
+  { idx: 44, name: "Dual-Head High Acoustics Evaluation Stethoscope", cat: "HEALTH_SCI", icon: "🩺" },
+  { idx: 45, name: "Stainless Steel Dissection Lab Tools Array", cat: "HEALTH_SCI", icon: "🔬" },
+  { idx: 46, name: "Medical-Grade Premium Nitrile Examination Gloves Box", cat: "HEALTH_SCI", icon: "🧤" },
+  { idx: 47, name: "Compact Pocket Rounds Log Book & Patient Records Tracker", cat: "HEALTH_SCI", icon: "📖" },
+
+  // Specialised / Advanced (48-50)
+  { idx: 48, name: "Active Noise-Cancelling Study Isolation Headphones", cat: "ADVANCED", icon: "🎧" },
+  { idx: 49, name: "Ergonomic Folding Aluminum Laptop Riser Stand", cat: "ADVANCED", icon: "⛰️" },
+  { idx: 50, name: "Rain-Shield High Moisture Document Dry Bag Carrier", cat: "ADVANCED", icon: "🎒" }
+];
+
+// HERO CAROUSEL CONTROLLER STATE ENGINE
+let currentSlideIndex = 0;
+const slides = document.querySelectorAll('.carousel-slide');
+const indicators = document.querySelectorAll('.indicator-dot');
+let automaticRotationStream = setInterval(() => { shiftCarousel(1); }, 6000);
+
+function syncCarouselView() {
+  slides.forEach((slide, i) => {
+    if(i === currentSlideIndex) {
+      slide.classList.add('active');
+      indicators[i].classList.add('active');
+    } else {
+      slide.classList.remove('active');
+      indicators[i].classList.remove('active');
+    }
+  });
+}
+
+function shiftCarousel(direction) {
+  clearInterval(automaticRotationStream); // Clear loop context to reset baseline on interaction
+  currentSlideIndex += direction;
+  if(currentSlideIndex >= slides.length) currentSlideIndex = 0;
+  if(currentSlideIndex < 0) currentSlideIndex = slides.length - 1;
+  syncCarouselView();
+  automaticRotationStream = setInterval(() => { shiftCarousel(1); }, 6000);
+}
+
+function jumpToSlide(targetIndex) {
+  clearInterval(automaticRotationStream);
+  currentSlideIndex = targetIndex;
+  syncCarouselView();
+  automaticRotationStream = setInterval(() => { shiftCarousel(1); }, 6000);
+}
+
+// SWIPE TOUCH GESTURE EMULATION LOGIC FOR MOBILE INTERFACES
+let touchStartCoordinate = 0;
+let touchEndCoordinate = 0;
+const viewport = document.querySelector('.carousel-viewport');
+
+viewport.addEventListener('touchstart', (e) => { touchStartCoordinate = e.changedTouches[0].screenX; }, {passive: true});
+viewport.addEventListener('touchend', (e) => {
+  touchEndCoordinate = e.changedTouches[0].screenX;
+  evaluateSwipeVector();
+}, {passive: true});
+
+function evaluateSwipeVector() {
+  if (touchStartCoordinate - touchEndCoordinate > 50) shiftCarousel(1); // Swipe left vector
+  if (touchEndCoordinate - touchStartCoordinate > 50) shiftCarousel(-1); // Swipe right vector
+}
+
+// CATALOG GRID RENDERING ENGINE
+let selectedFilterCategory = "ALL";
+
+function renderHardwareCatalog() {
+  const grid = document.getElementById('catalog-target-grid');
+  grid.innerHTML = "";
+
+  const dataSubset = selectedFilterCategory === "ALL" 
+    ? productCatalog 
+    : productCatalog.filter(p => p.cat === selectedFilterCategory);
+
+  dataSubset.forEach(product => {
+    const card = document.createElement('div');
+    card.className = "gear-card";
+    card.innerHTML = `
+      <div class="gear-thumbnail">
+        <span class="gear-index">#REF_${product.idx.toString().padStart(2, '0')}</span>
+        <div class="gear-visual-stub">${product.icon}</div>
+        <span class="cat-badge">${product.cat.replace('_', ' ')}</span>
+      </div>
+      <div class="gear-details">
+        <h4>${product.name}</h4>
+        <div class="gear-procure-row">
+          <span class="gear-tag-status">Verified Spec</span>
+          <button class="btn-procure" onclick="triggerProcureSequence('${product.name}')">Link Out →</button>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function filterCatalog(categoryKey, element) {
+  const filterRow = element.parentElement;
+  filterRow.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+  element.classList.add('active');
+
+  selectedFilterCategory = categoryKey;
+  renderHardwareCatalog();
+}
+
+function smoothScrollToCategory(categoryKey) {
+  selectedFilterCategory = categoryKey;
+  
+  // Align Filter Switch Button States
+  const filterButtons = document.querySelectorAll('.filter-station .filter-btn');
+  filterButtons.forEach(btn => {
+    if(btn.getAttribute('onclick').includes(`'${categoryKey}'`)) {
+      btn.classList.add('active');
+    } else {
+      btn.classList.remove('active');
+    }
+  });
+
+  renderHardwareCatalog();
+  document.querySelector('.filter-station').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function triggerProcureSequence(itemName) {
+  alert(`REDIRECTING PROCUREMENT PATHWAY:\n\nConnecting external API channels to acquire verified specimen: \n"${itemName}"\n\n[System Loop Operational: Redirecting to partner distributor matrix]`);
+}
+
+// SYSTEM BOOT TIMELINE
+window.addEventListener('DOMContentLoaded', () => {
+  renderHardwareCatalog();
+});
+</script>
+</body>
+</html>

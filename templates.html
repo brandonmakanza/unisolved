@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unisolved — Digital Templates Console</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* GLOBAL STYLING SYSTEM ARCHITECTURE */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  :root {
+    --main-volt: #E4F277; 
+    --accent-pink: #F252BA; 
+    --accent-purple: #6232A6;
+    --tertiary-red: #F24957; 
+    --tertiary-orange: #F27405; 
+    --bg-dark: #07050a;
+    --bg-card: #120e1a; 
+    --border-subtle: #251f33; 
+    --text-light: #ffffff;
+    --text-dark: #000000; 
+    --text-muted: #9e95b0; 
+    --radius-lg: 16px;
+    --radius-md: 12px; 
+    --radius-sm: 8px; 
+    --transition: cubic-bezier(0.4, 0, 0.2, 1) 0.25s;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body { 
+    font-family: 'DM Sans', sans-serif; 
+    background: var(--bg-dark); 
+    color: var(--text-light); 
+    line-height: 1.5; 
+    min-height: 100vh; 
+    overflow-x: hidden; 
+  }
+
+  h1, h2, h3, h4, h5, h6, .brand-font { 
+    font-family: 'Oswald', sans-serif; 
+    text-transform: uppercase; 
+    letter-spacing: -0.01em; 
+  }
+  
+  /* FIXED CHANNELS NAV */
+  nav { 
+    position: sticky; top: 0; z-index: 100; 
+    background: rgba(7, 5, 10, 0.9); 
+    backdrop-filter: blur(20px); 
+    border-bottom: 1px solid var(--border-subtle); 
+    padding: 0 4rem; 
+    display: flex; align-items: center; justify-content: space-between; 
+    height: 72px; 
+  }
+  .nav-logo { font-size: 1.8rem; font-weight: 700; color: var(--text-light); text-decoration: none; }
+  .nav-logo span { color: var(--main-volt); }
+  .nav-links { display: flex; gap: 1.8rem; align-items: center; }
+  .nav-links a { 
+    font-size: 0.85rem; 
+    font-weight: 500; 
+    color: var(--text-muted); 
+    text-decoration: none; 
+    transition: var(--transition); 
+    text-transform: uppercase; 
+    font-family: 'Oswald', sans-serif; 
+    letter-spacing: 0.03em; 
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--main-volt); }
+  
+  .btn-nav {
+    background: var(--main-volt);
+    color: var(--text-dark) !important;
+    padding: 0.45rem 1.2rem;
+    border-radius: var(--radius-sm);
+    font-weight: 600 !important;
+  }
+  .btn-nav:hover { background: #fff; }
+
+  /* 5-SLIDE CAROUSEL HERO DISPLAY ARCHITECTURE */
+  .hero-carousel-container {
+    max-width: 1400px;
+    margin: 2rem auto 0;
+    padding: 0 4rem;
+    position: relative;
+  }
+  .carousel-viewport {
+    background: var(--bg-card);
+    border: 2px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    position: relative;
+    height: 480px;
+  }
+  .carousel-slide {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    align-items: center;
+    padding: 4rem;
+    background: linear-gradient(135deg, #120e1a 0%, #07050a 100%);
+  }
+  .carousel-slide.active {
+    opacity: 1;
+    visibility: visible;
+  }
+  .slide-info .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(242, 82, 186, 0.1);
+    color: var(--accent-pink);
+    border: 1px solid rgba(242, 82, 186, 0.2);
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 4px 14px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 1.5rem;
+    text-transform: uppercase;
+  }
+  .slide-info h1 {
+    font-size: 3.6rem;
+    line-height: 0.95;
+    margin-bottom: 1.5rem;
+  }
+  .slide-info h1 em { font-style: normal; color: var(--main-volt); }
+  .slide-info p { font-size: 1.1rem; color: var(--text-muted); margin-bottom: 2rem; font-weight: 300; }
+  
+  .slide-graphic-panel {
+    height: 100%;
+    width: 100%;
+    border-left: 1px solid var(--border-subtle);
+    background: linear-gradient(45deg, #171126 0%, #0a0712 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    padding: 2rem;
+  }
+  .graphic-main-icon { font-size: 5.5rem; margin-bottom: 1rem; }
+  .graphic-spec-box {
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    font-family: 'Oswald', sans-serif;
+    text-align: center;
+    width: 100%;
+    max-width: 300px;
+  }
+  .graphic-spec-box div { font-size: 1.4rem; color: var(--main-volt); font-weight: 700; }
+  .graphic-spec-box span { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; }
+
+  /* CAROUSEL NAVIGATION CONTROLS */
+  .carousel-nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(7, 5, 10, 0.8);
+    border: 1px solid var(--border-subtle);
+    color: #fff;
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    z-index: 10;
+    transition: var(--transition);
+  }
+  .carousel-nav-btn:hover { background: var(--main-volt); color: var(--text-dark); border-color: var(--main-volt); }
+  .btn-prev { left: 5.5rem; }
+  .btn-next { right: 5.5rem; }
+
+  .carousel-indicators {
+    position: absolute;
+    bottom: 1.5rem;
+    left: 4rem;
+    display: flex;
+    gap: 0.5rem;
+    z-index: 10;
+  }
+  .indicator-dot {
+    width: 20px; height: 4px;
+    background: var(--border-subtle);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .indicator-dot.active { background: var(--main-volt); width: 40px; }
+
+  /* HIGH CONVERTING VALUE PROP BUNDLES */
+  .bundles-container {
+    max-width: 1400px;
+    margin: 3rem auto;
+    padding: 0 4rem;
+  }
+  .section-title-wrap {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 1.5rem;
+  }
+  .section-title-wrap h2 { font-size: 1.8rem; }
+  .section-title-wrap p { color: var(--text-muted); font-size: 0.9rem; }
+  
+  .bundles-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1.25rem;
+  }
+  .bundle-card {
+    background: linear-gradient(180deg, #1a122c 0%, #120e1a 100%);
+    border: 2px solid var(--accent-purple);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: var(--transition);
+  }
+  .bundle-card:hover { transform: translateY(-4px); border-color: var(--accent-pink); }
+  .bundle-card h3 { font-size: 1.15rem; color: #fff; line-height: 1.2; margin-bottom: 0.5rem; }
+  .bundle-card p { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.5rem; font-weight: 300; }
+  .bundle-price-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 0.75rem;
+  }
+  .bundle-price { font-family: 'Oswald', sans-serif; font-size: 1.4rem; color: var(--main-volt); font-weight: 700; }
+  .btn-bundle-buy {
+    background: var(--accent-pink);
+    color: #fff;
+    border: none;
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.75rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: var(--transition);
+  }
+  .btn-bundle-buy:hover { background: #fff; color: var(--text-dark); }
+
+  /* SYSTEM FILTER INTERACTION LAYOUT */
+  .filter-station {
+    max-width: 1400px;
+    margin: 0 auto 1.5rem;
+    padding: 0 4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+  }
+  .filter-label {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    min-width: 100px;
+    letter-spacing: 0.05em;
+  }
+  .filter-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    padding: 0.4rem 1rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .filter-btn:hover { border-color: rgba(255,255,255,0.2); color: #fff; }
+  .filter-btn.active { background: var(--main-volt); color: var(--text-dark); border-color: var(--main-volt); font-weight: 600; }
+  .filter-btn.active-target { background: var(--accent-pink); color: #fff; border-color: var(--accent-pink); font-weight: 600; }
+
+  /* CORE UTILITY CATALOG TEMPLATES GRID */
+  .catalog-matrix-section {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 4rem 6rem;
+  }
+  .templates-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+  }
+
+  /* PREMIUM FRAMEWORK CARD ARCHITECTURE */
+  .template-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    transition: var(--transition);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .template-card:hover { transform: translateY(-5px); border-color: rgba(255,255,255,0.15); box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+  
+  .template-thumbnail {
+    height: 130px;
+    background: linear-gradient(135deg, #09060f 0%, #1e1530 100%);
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1rem;
+    position: relative;
+  }
+  .template-format-badges {
+    display: flex;
+    gap: 4px;
+  }
+  .format-badge {
+    background: rgba(0,0,0,0.7);
+    border: 1px solid var(--border-subtle);
+    font-size: 0.6rem;
+    font-family: 'Oswald', sans-serif;
+    color: #fff;
+    padding: 1px 6px;
+    border-radius: 3px;
+  }
+  .format-badge.free { color: var(--main-volt); border-color: var(--main-volt); }
+  
+  .template-visual-stub {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 2.2rem;
+    opacity: 0.8;
+  }
+  .cat-badge {
+    align-self: flex-start;
+    background: rgba(98, 50, 166, 0.2);
+    border: 1px solid rgba(98, 50, 166, 0.4);
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.65rem;
+    color: var(--main-volt);
+    padding: 1px 6px;
+    border-radius: 3px;
+    text-transform: uppercase;
+  }
+
+  .template-details {
+    padding: 1.25rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .template-details h4 {
+    font-size: 1rem;
+    color: #fff;
+    line-height: 1.3;
+    font-weight: 500;
+  }
+  .template-procure-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+  .template-cost {
+    font-family: 'Oswald', sans-serif;
+    font-size: 1.1rem;
+    color: var(--accent-pink);
+    font-weight: 600;
+  }
+  .btn-download {
+    background: transparent;
+    border: 1px solid var(--border-subtle);
+    color: #fff;
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .btn-download:hover { background: #fff; color: var(--text-dark); border-color: #fff; }
+
+  /* SYSTEM FOOTER TERMINAL */
+  footer { background: #000; color: var(--text-muted); padding: 4rem; text-align: center; border-top: 1px solid var(--border-subtle); }
+  footer p { font-size: 0.85rem; font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: 0.05em; }
+
+  @media (max-width: 1300px) {
+    .templates-grid { grid-template-columns: repeat(3, 1fr); }
+    .bundles-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 960px) {
+    .templates-grid { grid-template-columns: repeat(2, 1fr); }
+    .bundles-grid { grid-template-columns: repeat(2, 1fr); }
+    .carousel-slide { grid-template-columns: 1fr; padding: 2rem; }
+    .slide-graphic-panel { display: none; }
+    .carousel-viewport { height: 380px; }
+    .slide-info h1 { font-size: 2.6rem; }
+    nav, .hero-carousel-container, .bundles-container, .filter-station, .catalog-matrix-section { padding-left: 2rem; padding-right: 2rem; }
+    .btn-prev { left: 3.5rem; }
+    .btn-next { right: 3.5rem; }
+  }
+  @media (max-width: 640px) {
+    .templates-grid { grid-template-columns: 1fr; }
+    .bundles-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">Uni<span>solved</span></a>
+  <div class="nav-links">
+    <a href="index.html">Dashboard</a>
+    <a href="youtube-hub.html">YouTube Hub</a>
+    <a href="stationery.html">Stationery Store</a>
+    <a href="templates.html" class="active">Templates</a>
+    <a href="library.html">Library</a>
+    <a href="lounge.html">Accountability</a>
+    <a href="index.html#analyzer-portal" class="btn-nav">Launch Engine</a>
+  </div>
+</nav>
+
+<section class="hero-carousel-container">
+  <button class="carousel-nav-btn btn-prev" onclick="shiftCarousel(-1)">◂</button>
+  <button class="carousel-nav-btn btn-next" onclick="shiftCarousel(1)">▸</button>
+  
+  <div class="carousel-viewport">
+    
+    <div class="carousel-slide active">
+      <div class="slide-info">
+        <div class="hero-badge">Best for First Years</div>
+        <h1>Ultimate Semester <em>Starter</em> System.</h1>
+        <p>Establish high performance habits from day one. Download the unified 10-template asset framework configured to align your goals, schedules, and assignment tracking maps.</p>
+        <button class="btn-nav" style="border:none; cursor:pointer;" onclick="smoothScrollToBundle('STARTER')">Get Starter Kit</button>
+      </div>
+      <div class="slide-graphic-panel">
+        <div class="graphic-main-icon">📂</div>
+        <div class="graphic-spec-box">
+          <div>10 Integrated Frameworks</div>
+          <span>Printable PDF + Editable Notion</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="carousel-slide">
+      <div class="slide-info">
+        <div class="hero-badge">High Performance Focus</div>
+        <h1>Exam Survival <em>Intensive</em> Kit.</h1>
+        <p>Accelerate information extraction and processing loops. Includes 2-week and 4-week active revision schedules, past paper optimization charts, and weak topic recovery maps.</p>
+        <button class="btn-nav" style="border:none; cursor:pointer;" onclick="smoothScrollToBundle('EXAM')">Access Blueprint</button>
+      </div>
+      <div class="slide-graphic-panel">
+        <div class="graphic-main-icon">⚡</div>
+        <div class="graphic-spec-box">
+          <div>Active Recall Optimization</div>
+          <span>Engineered for Revision Phases</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="carousel-slide">
+      <div class="slide-info">
+        <div class="hero-badge">Best for Working Students</div>
+        <h1>Dual Vector <em>Professional</em> Tracker.</h1>
+        <p>Balance intense corporate deliverables, side-hustle revenue operations, and deep academic assignments without experiencing burnout or structural time collapses.</p>
+        <button class="btn-nav" style="border:none; cursor:pointer;" onclick="smoothScrollToBundle('WORKING')">Secure Balance Pack</button>
+      </div>
+      <div class="slide-graphic-panel">
+        <div class="graphic-main-icon">👔</div>
+        <div class="graphic-spec-box">
+          <div>Time-Blocking Matrix</div>
+          <span>Built-In Load-Shedding Buffers</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="carousel-slide">
+      <div class="slide-info">
+        <div class="hero-badge">Best for Theology & Ministry Students</div>
+        <h1>Ministry & Purpose <em>Commitment</em> Map.</h1>
+        <p>Align spiritual frameworks, weekly church ministry assignments, and university lecture timelines. Keep your mission clear while maintaining stellar academic results.</p>
+        <button class="btn-nav" style="border:none; cursor:pointer;" onclick="smoothScrollToBundle('MINISTRY')">Explore Architecture</button>
+      </div>
+      <div class="slide-graphic-panel">
+        <div class="graphic-main-icon">⛪</div>
+        <div class="graphic-spec-box">
+          <div>Bible Study + Lecture Notes</div>
+          <span>Purpose-Led Lifecycle System</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="carousel-slide">
+      <div class="slide-info">
+        <div class="hero-badge">Complete Workspace Ecosystem</div>
+        <h1>Notion Core <em>Academic</em> Control Center.</h1>
+        <p>The single source of truth for your entire higher education journey. Automated database links connecting deadlines, expenses, and active study nodes in real time.</p>
+        <button class="btn-nav" style="border:none; cursor:pointer;" onclick="smoothScrollToBundle('NOTION')">Deploy Digital Hub</button>
+      </div>
+      <div class="slide-graphic-panel">
+        <div class="graphic-main-icon">🔮</div>
+        <div class="graphic-spec-box">
+          <div>Automated Relational Logs</div>
+          <span>Fully Customisable Workspace</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="carousel-indicators">
+    <div class="indicator-dot active" onclick="jumpToSlide(0)"></div>
+    <div class="indicator-dot" onclick="jumpToSlide(1)"></div>
+    <div class="indicator-dot" onclick="jumpToSlide(2)"></div>
+    <div class="indicator-dot" onclick="jumpToSlide(3)"></div>
+    <div class="indicator-dot" onclick="jumpToSlide(4)"></div>
+  </div>
+</section>
+
+<section class="bundles-container" id="bundles-focus-area">
+  <div class="section-title-wrap">
+    <h2>Engineered Asset Bundles</h2>
+    <p>Maximize value acquisition / Stack frameworks to accelerate performance parameters</p>
+  </div>
+  <div class="bundles-grid">
+    <div class="bundle-card" data-bundle="STARTER">
+      <div>
+        <h3>Ultimate Semester Starter Bundle</h3>
+        <p>Complete set of 10 structural planners to reset routines, map deadlines, and structure goals seamlessly.</p>
+      </div>
+      <div class="bundle-price-row">
+        <span class="bundle-price">R299</span>
+        <button class="btn-bundle-buy" onclick="triggerDownloadSequence('Ultimate Semester Starter Bundle')">Acquire</button>
+      </div>
+    </div>
+    
+    <div class="bundle-card" data-bundle="EXAM">
+      <div>
+        <h3>Exam Survival Kit</h3>
+        <p>Intensive high-stress review toolkits parsing memory architectures, mock logs, and revision pacing charts.</p>
+      </div>
+      <div class="bundle-price-row">
+        <span class="bundle-price">R149</span>
+        <button class="btn-bundle-buy" onclick="triggerDownloadSequence('Exam Survival Kit')">Acquire</button>
+      </div>
+    </div>
+
+    <div class="bundle-card" data-bundle="WORKING">
+      <div>
+        <h3>Working Student Bundle</h3>
+        <p>Advanced cross-functional optimization matrices for combining corporate tasks and heavy university timelines.</p>
+      </div>
+      <div class="bundle-price-row">
+        <span class="bundle-price">R199</span>
+        <button class="btn-bundle-buy" onclick="triggerDownloadSequence('Working Student Bundle')">Acquire</button>
+      </div>
+    </div>
+
+    <div class="bundle-card" data-bundle="MINISTRY">
+      <div>
+        <h3>Ministry + Studies Balance Pack</h3>
+        <p>Integrated structures coordinating church commitments, theology research, and standard academic tracks.</p>
+      </div>
+      <div class="bundle-price-row">
+        <span class="bundle-price">R179</span>
+        <button class="btn-bundle-buy" onclick="triggerDownloadSequence('Ministry + Studies Balance Pack')">Acquire</button>
+      </div>
+    </div>
+
+    <div class="bundle-card" data-bundle="NOTION">
+      <div>
+        <h3>Full Notion Student Dashboard</h3>
+        <p>The ultimate automated ecosystem connecting lecture workflows, financial tracks, and revision timetables.</p>
+      </div>
+      <div class="bundle-price-row">
+        <span class="bundle-price">R399</span>
+        <button class="btn-bundle-buy" onclick="triggerDownloadSequence('Full Notion Student Dashboard Template')">Acquire</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="filter-station">
+  <div class="filter-row">
+    <div class="filter-label">Category:</div>
+    <button class="filter-btn active" onclick="filterCategory('ALL', this)">All Blueprints (51)</button>
+    <button class="filter-btn" onclick="filterCategory('PLANNERS', this)">Planners & Schedulers</button>
+    <button class="filter-btn" onclick="filterCategory('NOTE_TAKING', this)">Note-Taking Systems</button>
+    <button class="filter-btn" onclick="filterCategory('ASSIGNMENTS', this)">Projects & Assignments</button>
+    <button class="filter-btn" onclick="filterCategory('EXAM_PREP', this)">Exam Preparation</button>
+    <button class="filter-btn" onclick="filterCategory('PRODUCTIVITY', this)">Goal Architecture</button>
+    <button class="filter-btn" onclick="filterCategory('FINANCIAL', this)">Finance & Budgeting</button>
+    <button class="filter-btn" onclick="filterCategory('NICHE', this)">Specialized Assets</button>
+  </div>
+  
+  <div class="filter-row">
+    <div class="filter-label">Profile Match:</div>
+    <button class="filter-btn active" onclick="filterTarget('ALL', this)">All Frameworks</button>
+    <button class="filter-btn" onclick="filterTarget('FIRST_YEAR', this)">Best for First Years</button>
+    <button class="filter-btn" onclick="filterTarget('WORKING', this)">Best for Working Students</button>
+    <button class="filter-btn" onclick="filterTarget('MINISTRY', this)">Best for Theology/Ministry</button>
+  </div>
+</section>
+
+<section class="catalog-matrix-section">
+  <div class="templates-grid" id="templates-target-grid">
+    </div>
+</section>
+
+<footer>
+  <p>© 2026 Unisolved System Operations · Infrastructure Template Core Ref Distribution Gateways</p>
+</footer>
+
+<script>
+// STRUCTURAL DATABASE MAPPING ALL 50 PROMPTED SPECIFICATIONS + 1 PREMIUM FREE SAMPLE ENTRANCE NODE
+const templateDatabase = [
+  // FREE SAMPLE INCENTIVE
+  { id: 0, name: "Basic Weekly Planner (Email List Ingest Pack)", cat: "PLANNERS", target: "FIRST_YEAR", cost: "FREE", printable: true, editable: true, icon: "🎁" },
+  
+  // 1. Academic Planners & Schedulers (10)
+  { id: 1, name: "Full Academic Year Planner (Semester 1 & 2 Grid)", cat: "PLANNERS", target: "FIRST_YEAR", cost: "R49", printable: true, editable: true, icon: "📅" },
+  { id: 2, name: "Monthly Study Calendar (Load-Shedding Buffer Matrix)", cat: "PLANNERS", target: "ALL", cost: "R39", printable: true, editable: false, icon: "🗓️" },
+  { id: 3, name: "Weekly Study Scheduler (Time-Blocking Framework)", cat: "PLANNERS", target: "ALL", cost: "R39", printable: true, editable: true, icon: "⏱️" },
+  { id: 4, name: "Daily Academic Routine Planner", cat: "PLANNERS", target: "FIRST_YEAR", cost: "R39", printable: true, editable: false, icon: "⏳" },
+  { id: 5, name: "90-Day Semester Goal Planner", cat: "PLANNERS", target: "ALL", cost: "R59", printable: true, editable: true, icon: "🎯" },
+  { id: 6, name: "Exam Period Intensive Planner", cat: "PLANNERS", target: "ALL", cost: "R49", printable: true, editable: true, icon: "🚨" },
+  { id: 7, name: "Assignment Deadline Tracker (Visual Flow)", cat: "PLANNERS", target: "ALL", cost: "R39", printable: false, editable: true, icon: "📈" },
+  { id: 8, name: "Balanced Life Planner (Studies + Work + Ministry)", cat: "PLANNERS", target: "MINISTRY", cost: "R69", printable: true, editable: true, icon: "⚖️" },
+  { id: 9, name: "30-Day Habit & Study Tracker", cat: "PLANNERS", target: "FIRST_YEAR", cost: "R39", printable: true, editable: false, icon: "🔄" },
+  { id: 10, name: "Back-to-School Reset Planner", cat: "PLANNERS", target: "FIRST_YEAR", cost: "R49", printable: true, editable: false, icon: "🧹" },
+
+  // 2. Note-Taking & Lecture Templates (8)
+  { id: 11, name: "Cornell Notes Template (Standard Edition)", cat: "NOTE_TAKING", target: "FIRST_YEAR", cost: "R39", printable: true, editable: true, icon: "📝" },
+  { id: 12, name: "Mind Mapping Worksheet Pack", cat: "NOTE_TAKING", target: "ALL", cost: "R49", printable: true, editable: false, icon: "🧠" },
+  { id: 13, name: "Lecture Summary Template", cat: "NOTE_TAKING", target: "ALL", cost: "R39", printable: true, editable: true, icon: "📋" },
+  { id: 14, name: "Active Recall Note Template", cat: "NOTE_TAKING", target: "ALL", cost: "R49", printable: true, editable: true, icon: "⚡" },
+  { id: 15, name: "Chapter Summary & Key Points Template", cat: "NOTE_TAKING", target: "ALL", cost: "R39", printable: true, editable: false, icon: "📖" },
+  { id: 16, name: "Bible Study / Ministry Notes Template", cat: "NOTE_TAKING", target: "MINISTRY", cost: "R49", printable: true, editable: true, icon: "⛪" },
+  { id: 17, name: "Visual Sketch Notes Template", cat: "NOTE_TAKING", target: "ALL", cost: "R39", printable: true, editable: false, icon: "🎨" },
+  { id: 18, name: "Comparison / Contrast Table Templates", cat: "NOTE_TAKING", target: "ALL", cost: "R39", printable: true, editable: true, icon: "📊" },
+
+  // 3. Assignment & Project Templates (9)
+  { id: 19, name: "Essay Outline & Planning Template", cat: "ASSIGNMENTS", target: "ALL", cost: "R49", printable: true, editable: false, icon: "✍️" },
+  { id: 20, name: "Research Paper Planner & Tracker", cat: "ASSIGNMENTS", target: "ALL", cost: "R59", printable: false, editable: true, icon: "🔍" },
+  { id: 21, name: "Group Project Role & Task Divider", cat: "ASSIGNMENTS", target: "FIRST_YEAR", cost: "R39", printable: true, editable: true, icon: "👥" },
+  { id: 22, name: "Project Milestone Breakdown Template", cat: "ASSIGNMENTS", target: "ALL", cost: "R49", printable: true, editable: true, icon: "🏁" },
+  { id: 23, name: "Presentation Script & Slide Planner", cat: "ASSIGNMENTS", target: "ALL", cost: "R49", printable: true, editable: false, icon: "🗣️" },
+  { id: 24, name: "Lab Report Template Pack", cat: "ASSIGNMENTS", target: "ALL", cost: "R59", printable: true, editable: true, icon: "🔬" },
+  { id: 25, name: "Case Study Analysis Framework", cat: "ASSIGNMENTS", target: "WORKING", cost: "R59", printable: true, editable: true, icon: "💼" },
+  { id: 26, name: "Literature Review Matrix", cat: "ASSIGNMENTS", target: "ALL", cost: "R69", printable: false, editable: true, icon: "📚" },
+  { id: 27, name: "Capstone / Final Year Project Planner", cat: "ASSIGNMENTS", target: "ALL", cost: "R79", printable: false, editable: true, icon: "🎓" },
+
+  // 4. Exam Preparation Templates (7)
+  { id: 28, name: "Exam Study Timetable (2-Week & 4-Week Tracks)", cat: "EXAM_PREP", target: "ALL", cost: "R49", printable: true, editable: false, icon: "📅" },
+  { id: 29, name: "Subject-wise Revision Tracker", cat: "EXAM_PREP", target: "ALL", cost: "R39", printable: true, editable: true, icon: "🚦" },
+  { id: 30, name: "Past Paper Analysis Template", cat: "EXAM_PREP", target: "ALL", cost: "R49", printable: true, editable: false, icon: "📝" },
+  { id: 31, name: "Flashcard Creation Worksheet", cat: "EXAM_PREP", target: "FIRST_YEAR", cost: "R39", printable: true, editable: false, icon: "📇" },
+  { id: 32, name: "Memory Palace & Mnemonics Planner", cat: "EXAM_PREP", target: "ALL", cost: "R39", printable: true, editable: true, icon: "🏛️" },
+  { id: 33, name: "Exam Day Checklist & Strategy Sheet", cat: "EXAM_PREP", target: "FIRST_YEAR", cost: "R29", printable: true, editable: false, icon: "✓" },
+  { id: 34, name: "Weak Topic Improvement Plan", cat: "EXAM_PREP", target: "ALL", cost: "R49", printable: true, editable: true, icon: "🛠️" },
+
+  // 5. Goal Setting & Productivity (6)
+  { id: 35, name: "SMART Goals Worksheet for Students", cat: "PRODUCTIVITY", target: "FIRST_YEAR", cost: "R39", printable: true, editable: false, icon: "🎯" },
+  { id: 36, name: "Big Rocks & Priority Planner", cat: "PRODUCTIVITY", target: "ALL", cost: "R39", printable: true, editable: false, icon: "🪨" },
+  { id: 37, name: "Weekly Review & Reflection Template", cat: "PRODUCTIVITY", target: "ALL", cost: "R39", printable: true, editable: true, icon: "🪞" },
+  { id: 38, name: "Habit Tracker Bundle (30/60/90 Days)", cat: "PRODUCTIVITY", target: "ALL", cost: "R49", printable: true, editable: true, icon: "📈" },
+  { id: 39, name: "Motivation & Mindset Journal Prompts", cat: "PRODUCTIVITY", target: "ALL", cost: "R29", printable: true, editable: false, icon: "💭" },
+  { id: 40, name: "Burnout Prevention & Recovery Planner", cat: "PRODUCTIVITY", target: "WORKING", cost: "R49", printable: true, editable: true, icon: "❤️" },
+
+  // 6. Financial & Life Management (5)
+  { id: 41, name: "Student Monthly Budget Tracker (SA Parameters)", cat: "FINANCIAL", target: "FIRST_YEAR", cost: "R49", printable: true, editable: true, icon: "💰" },
+  { id: 42, name: "NSFAS / Bursary Expense Tracker", cat: "FINANCIAL", target: "FIRST_YEAR", cost: "R39", printable: true, editable: true, icon: "🇿🇦" },
+  { id: 43, name: "Part-Time Job Income & Expense Log", cat: "FINANCIAL", target: "WORKING", cost: "R49", printable: false, editable: true, icon: "💵" },
+  { id: 44, name: "Tuition & Textbook Cost Planner", cat: "FINANCIAL", target: "ALL", cost: "R39", printable: true, editable: false, icon: "🪙" },
+  { id: 45, name: "Side Hustle Profit Tracker", cat: "FINANCIAL", target: "WORKING", cost: "R59", printable: false, editable: true, icon: "🚀" },
+
+  // 7. Specialized & Niche Templates (5)
+  { id: 46, name: "Ministry & Church Commitment Scheduler", cat: "NICHE", target: "MINISTRY", cost: "R49", printable: true, editable: false, icon: "⛪" },
+  { id: 47, name: "Job Application & Interview Prep Tracker", cat: "NICHE", target: "WORKING", cost: "R59", printable: false, editable: true, icon: "👔" },
+  { id: 48, name: "Time Management for Working Students Matrix", cat: "NICHE", target: "WORKING", cost: "R59", printable: true, editable: true, icon: "⏳" },
+  { id: 49, name: "Reading List & Book Summary Template", cat: "NICHE", target: "ALL", cost: "R39", printable: true, editable: true, icon: "📖" },
+  { id: 50, name: "Portfolio / CV Builder for Students", cat: "NICHE", target: "WORKING", cost: "R69", printable: false, editable: true, icon: "💼" }
+];
+
+// HERO CAROUSEL CONTROLLER STATE ENGINE
+let currentSlideIndex = 0;
+const slides = document.querySelectorAll('.carousel-slide');
+const indicators = document.querySelectorAll('.indicator-dot');
+let automaticRotationStream = setInterval(() => { shiftCarousel(1); }, 6000);
+
+function syncCarouselView() {
+  slides.forEach((slide, i) => {
+    if(i === currentSlideIndex) {
+      slide.classList.add('active');
+      indicators[i].classList.add('active');
+    } else {
+      slide.classList.remove('active');
+      indicators[i].classList.remove('active');
+    }
+  });
+}
+
+function shiftCarousel(direction) {
+  clearInterval(automaticRotationStream);
+  currentSlideIndex += direction;
+  if(currentSlideIndex >= slides.length) currentSlideIndex = 0;
+  if(currentSlideIndex < 0) currentSlideIndex = slides.length - 1;
+  syncCarouselView();
+  automaticRotationStream = setInterval(() => { shiftCarousel(1); }, 6000);
+}
+
+function jumpToSlide(targetIndex) {
+  clearInterval(automaticRotationStream);
+  currentSlideIndex = targetIndex;
+  syncCarouselView();
+  automaticRotationStream = setInterval(() => { shiftCarousel(1); }, 6000);
+}
+
+// MOBILE SWIPE GESTURE LAYER FOR THE CAROUSEL VIEWPORT
+let touchStartCoordinate = 0;
+let touchEndCoordinate = 0;
+const viewport = document.querySelector('.carousel-viewport');
+
+viewport.addEventListener('touchstart', (e) => { touchStartCoordinate = e.changedTouches[0].screenX; }, {passive: true});
+viewport.addEventListener('touchend', (e) => {
+  touchEndCoordinate = e.changedTouches[0].screenX;
+  evaluateSwipeVector();
+}, {passive: true});
+
+function evaluateSwipeVector() {
+  if (touchStartCoordinate - touchEndCoordinate > 50) shiftCarousel(1);
+  if (touchEndCoordinate - touchStartCoordinate > 50) shiftCarousel(-1);
+}
+
+// CATALOG RENDERING AND STRUCTURAL INTERACTION
+let activeCategoryFilter = "ALL";
+let activeTargetFilter = "ALL";
+
+function renderTemplatesCatalog() {
+  const grid = document.getElementById('templates-target-grid');
+  grid.innerHTML = "";
+
+  const subset = templateDatabase.filter(item => {
+    const matchCat = (activeCategoryFilter === "ALL" || item.cat === activeCategoryFilter);
+    const matchTarget = (activeTargetFilter === "ALL" || item.target === activeTargetFilter);
+    return matchCat && matchTarget;
+  });
+
+  subset.forEach(item => {
+    const card = document.createElement('div');
+    card.className = "template-card";
+    card.innerHTML = `
+      <div class="template-thumbnail">
+        <div class="template-format-badges">
+          ${item.printable ? '<span class="format-badge">PRINTABLE PDF</span>' : ''}
+          ${item.editable ? '<span class="format-badge">EDITABLE NOTION</span>' : ''}
+        </div>
+        <div class="template-visual-stub">${item.icon}</div>
+        <span class="cat-badge">${item.cat.replace('_', ' ')}</span>
+      </div>
+      <div class="template-details">
+        <h4>${item.name}</h4>
+        <div class="template-procure-row">
+          <span class="template-cost">${item.cost}</span>
+          <button class="btn-download" onclick="triggerDownloadSequence('${item.name}')">
+            ${item.cost === 'FREE' ? 'Claim Free Asset' : 'Download'}
+          </button>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function filterCategory(catKey, element) {
+  element.parentElement.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+  element.classList.add('active');
+  activeCategoryFilter = catKey;
+  renderTemplatesCatalog();
+}
+
+function filterTarget(targetKey, element) {
+  element.parentElement.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active-target'));
+  element.classList.add('active-target');
+  activeTargetFilter = targetKey;
+  renderTemplatesCatalog();
+}
+
+function smoothScrollToBundle(bundleKey) {
+  // Clear other active styling indicators inside bundle section
+  const bundleCards = document.querySelectorAll('.bundle-card');
+  bundleCards.forEach(c => {
+    if(c.getAttribute('data-bundle') === bundleKey) {
+      c.style.borderColor = 'var(--accent-pink)';
+      c.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+      c.style.borderColor = 'var(--accent-purple)';
+    }
+  });
+}
+
+function triggerDownloadSequence(assetName) {
+  alert(`INITIALIZING SECURE ACQUISITION PROMPT:\n\nPreparing digital package allocation paths for asset framework:\n"${assetName}"\n\n[System Loop Operational: Transferring files to local terminal download bank]`);
+}
+
+// BOOT ENGINE
+window.addEventListener('DOMContentLoaded', () => {
+  renderTemplatesCatalog();
+});
+</script>
+</body>
+</html>

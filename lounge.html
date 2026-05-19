@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unisolved — Accountability Lounge & Community Console</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* DESIGN SYSTEM ARCHITECTURE */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  :root {
+    --main-volt: #E4F277; 
+    --accent-pink: #F252BA; 
+    --accent-purple: #6232A6;
+    --tertiary-red: #F24957; 
+    --tertiary-orange: #F27405; 
+    --bg-dark: #07050a;
+    --bg-card: #120e1a; 
+    --border-subtle: #251f33; 
+    --text-light: #ffffff;
+    --text-dark: #000000; 
+    --text-muted: #9e95b0; 
+    --radius-lg: 16px;
+    --radius-md: 12px; 
+    --radius-sm: 8px; 
+    --transition: cubic-bezier(0.4, 0, 0.2, 1) 0.25s;
+  }
+
+  body { 
+    font-family: 'DM Sans', sans-serif; 
+    background: var(--bg-dark); 
+    color: var(--text-light); 
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6, .brand-font { 
+    font-family: 'Oswald', sans-serif; 
+    text-transform: uppercase; 
+    letter-spacing: -0.01em; 
+  }
+
+  /* CHANNELS NAV */
+  nav { 
+    position: sticky; top: 0; z-index: 100; 
+    background: rgba(7, 5, 10, 0.9); 
+    backdrop-filter: blur(20px); 
+    border-bottom: 1px solid var(--border-subtle); 
+    padding: 0 2rem; 
+    display: flex; align-items: center; justify-content: space-between; 
+    height: 72px; 
+    width: 100%;
+  }
+  .nav-logo { font-size: 1.8rem; font-weight: 700; color: var(--text-light); text-decoration: none; }
+  .nav-logo span { color: var(--main-volt); }
+  .nav-links { display: flex; gap: 1.5rem; align-items: center; }
+  .nav-links a { 
+    font-size: 0.85rem; 
+    font-weight: 500; 
+    color: var(--text-muted); 
+    text-decoration: none; 
+    transition: var(--transition); 
+    text-transform: uppercase; 
+    font-family: 'Oswald', sans-serif; 
+    letter-spacing: 0.03em; 
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--main-volt); }
+  
+  .btn-nav {
+    background: var(--main-volt);
+    color: var(--text-dark) !important;
+    padding: 0.45rem 1.2rem;
+    border-radius: var(--radius-sm);
+    font-weight: 600 !important;
+  }
+  .btn-nav:hover { background: #fff; }
+
+  /* MAIN LAYOUT CORES (SIDEBAR + WORKSPACE) */
+  .app-container {
+    display: flex;
+    flex: 1;
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  /* SIDEBAR CONSOLE */
+  .sidebar-panel {
+    width: 260px;
+    border-right: 1px solid var(--border-subtle);
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    position: sticky;
+    top: 72px;
+    height: calc(100vh - 72px);
+    background: var(--bg-dark);
+    z-index: 90;
+    transition: var(--transition);
+  }
+  .sidebar-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    width: 100%;
+    padding: 0.8rem 1rem;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    text-align: left;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .sidebar-btn:hover {
+    background: rgba(255, 255, 255, 0.03);
+    color: #fff;
+    border-color: var(--border-subtle);
+  }
+  .sidebar-btn.active {
+    background: var(--accent-purple);
+    color: #fff;
+    border-color: var(--accent-purple);
+  }
+  .sidebar-badge {
+    margin-left: auto;
+    background: var(--accent-pink);
+    color: #fff;
+    font-size: 0.7rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* WORKSPACE CONSOLE WITH TOPBAR SYSTEM */
+  .workspace-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  /* INTEGRATED TOP NAVIGATION BAR */
+  .workspace-topbar {
+    height: 64px;
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    background: rgba(18, 14, 26, 0.3);
+  }
+  .search-wrapper {
+    flex: 1;
+    max-width: 480px;
+    position: relative;
+  }
+  .topbar-search {
+    width: 100%;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 1rem;
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+  }
+  .topbar-search:focus { outline: none; border-color: var(--accent-purple); }
+  
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .notification-bell-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    width: 38px; height: 38px;
+    border-radius: var(--radius-sm);
+    color: #fff;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    position: relative;
+  }
+  .notification-bell-btn::after {
+    content: ''; position: absolute; top: 8px; right: 8px;
+    width: 8px; height: 8px; background: var(--tertiary-red); border-radius: 50%;
+  }
+  .btn-create-post {
+    background: var(--accent-pink);
+    color: #fff;
+    border: none;
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    padding: 0.5rem 1.2rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .btn-create-post:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  /* CHANNELS CONTAINER VIEWS */
+  .view-panel {
+    display: none;
+    padding: 2rem;
+    animation: fadeIn 0.35s ease forwards;
+  }
+  .view-panel.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* FEED VIEW GRID SPECIFICS */
+  .feed-layout {
+    display: grid;
+    grid-template-columns: 2fr 1.1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+  
+  /* COMPOSE BOX STYLING */
+  .quick-compose-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .compose-textarea {
+    width: 100%; height: 80px;
+    background: rgba(0,0,0,0.2);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 1rem; color: #fff;
+    font-family: 'DM Sans', sans-serif; resize: none; font-size: 0.9rem;
+    margin-bottom: 1rem;
+  }
+  .compose-textarea:focus { outline: none; border-color: var(--accent-purple); }
+  .compose-toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .media-attach-triggers { display: flex; gap: 0.5rem; }
+  .attach-btn {
+    background: transparent; border: 1px solid var(--border-subtle);
+    color: var(--text-muted); padding: 0.35rem 0.75rem; border-radius: var(--radius-sm);
+    font-size: 0.75rem; font-family: 'Oswald', sans-serif; text-transform: uppercase;
+    cursor: pointer; transition: var(--transition);
+  }
+  .attach-btn:hover { color: #fff; border-color: rgba(255,255,255,0.2); }
+
+  /* TIMELINE POST CARDS */
+  .feed-timeline { display: flex; flex-direction: column; gap: 1.25rem; }
+  .post-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+  }
+  .post-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  .post-author-block { display: flex; align-items: center; gap: 0.75rem; }
+  .author-avatar-stub {
+    width: 42px; height: 42px; background: var(--accent-purple);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 0.9rem; color: #fff;
+  }
+  .author-meta h4 { font-size: 0.95rem; text-transform: none; letter-spacing: 0; display: flex; align-items: center; gap: 6px; }
+  .author-meta h4 span.tag-pill {
+    font-family: 'Oswald', sans-serif; font-size: 0.65rem; background: rgba(228, 242, 119, 0.15);
+    color: var(--main-volt); padding: 1px 6px; border-radius: 4px; text-transform: uppercase;
+  }
+  .author-meta p { font-size: 0.75rem; color: var(--text-muted); }
+  
+  .post-body-text { font-size: 0.95rem; color: rgba(255,255,255,0.9); margin-bottom: 1rem; line-height: 1.5; }
+  
+  /* SPECIFIC ENHANCEMENTS FOR STUDY SNAPSHOTS / VOICE TRACKS / PRAYER MATRIX */
+  .post-media-attachment-stub {
+    background: rgba(0,0,0,0.3); border: 1px dashed var(--border-subtle);
+    border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 0.75rem; font-size: 0.85rem; color: var(--main-volt);
+  }
+  .prayer-request-box {
+    background: linear-gradient(135deg, rgba(98, 50, 166, 0.1) 0%, rgba(18, 14, 26, 0.5) 100%);
+    border-left: 3px solid var(--accent-pink); padding: 1rem; border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    margin-bottom: 1rem; font-style: italic; font-size: 0.9rem; color: #f6e8ff;
+  }
+
+  .post-actions-row {
+    display: flex; gap: 1rem; border-top: 1px solid var(--border-subtle); padding-top: 0.8rem;
+  }
+  .action-reaction-btn {
+    background: transparent; border: none; color: var(--text-muted);
+    font-family: 'Oswald', sans-serif; font-size: 0.8rem; text-transform: uppercase;
+    cursor: pointer; display: flex; align-items: center; gap: 4px; transition: var(--transition);
+  }
+  .action-reaction-btn:hover { color: #fff; }
+  .action-reaction-btn.active { color: var(--accent-pink); }
+
+  /* SIDEBAR WIDGET PANELS (FEED VIEW RIGHT SIDE) */
+  .feed-sidebar-widgets { display: flex; flex-direction: column; gap: 1.5rem; }
+  .widget-card {
+    background: var(--bg-card); border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg); padding: 1.25rem;
+  }
+  .widget-card h3 { font-size: 1.1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.5rem; }
+  
+  /* LEADERBOARD LIST */
+  .leaderboard-list { display: flex; flex-direction: column; gap: 0.65rem; }
+  .leaderboard-row {
+    display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem;
+    padding: 0.4rem 0.6rem; background: rgba(0,0,0,0.15); border-radius: var(--radius-sm);
+  }
+  .leaderboard-user { display: flex; align-items: center; gap: 0.5rem; }
+  .rank-num { font-family: 'Oswald', sans-serif; color: var(--main-volt); font-weight: 700; width: 16px; }
+  .points-badge { font-family: 'Oswald', sans-serif; color: var(--accent-pink); font-weight: 600; }
+
+  /* GROUP VIEW CARDS ARRAYS */
+  .section-headline { font-size: 1.6rem; margin-bottom: 0.4rem; }
+  .section-subtext { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+  
+  .groups-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem;
+  }
+  .group-vault-card {
+    background: var(--bg-card); border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg); padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between;
+    position: relative; overflow: hidden;
+  }
+  .group-vault-card.premium-glow { border: 1px dashed var(--main-volt); }
+  .premium-ribbon-tag {
+    position: absolute; top: 12px; right: -25px; background: var(--main-volt); color: var(--text-dark);
+    font-family: 'Oswald', sans-serif; font-size: 0.65rem; font-weight: 700; padding: 2px 24px;
+    transform: rotate(45deg); text-transform: uppercase;
+  }
+  .group-meta-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+  .group-cluster-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .cluster-pill {
+    font-size: 0.65rem; font-family: 'Oswald', sans-serif; text-transform: uppercase;
+    background: rgba(255,255,255,0.05); color: var(--text-muted); padding: 2px 8px; border-radius: 4px;
+  }
+  .group-vault-card h3 { font-size: 1.25rem; margin-bottom: 0.5rem; text-transform: none; font-family: 'DM Sans', sans-serif; font-weight: 700; }
+  .group-vault-card p { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+  
+  .streak-counter-bar {
+    background: rgba(0,0,0,0.2); padding: 0.75rem 1rem; border-radius: var(--radius-md);
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;
+    font-family: 'Oswald', sans-serif; font-size: 0.85rem;
+  }
+  .streak-days { color: var(--tertiary-orange); display: flex; align-items: center; gap: 4px; }
+  
+  .group-prompts-tray {
+    border-top: 1px solid var(--border-subtle); padding-top: 1rem; margin-bottom: 1.5rem;
+  }
+  .group-prompts-tray h4 { font-size: 0.8rem; color: var(--accent-pink); margin-bottom: 0.4rem; }
+  .prompt-text-node { font-size: 0.85rem; font-style: italic; color: rgba(255,255,255,0.85); }
+
+  .btn-action-primary {
+    width: 100%; background: var(--accent-purple); color: #fff; border: none;
+    font-family: 'Oswald', sans-serif; font-size: 0.9rem; text-transform: uppercase;
+    padding: 0.6rem; border-radius: var(--radius-sm); cursor: pointer; transition: var(--transition);
+  }
+  .btn-action-primary:hover { opacity: 0.9; }
+
+  /* BUDDIES MATCHING SWAP ENGINE */
+  .buddy-matching-layout {
+    display: grid; grid-template-columns: 1.2fr 2fr; gap: 2rem;
+  }
+  .buddy-profile-card {
+    background: linear-gradient(135deg, #171126 0%, #120e1a 100%);
+    border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 2rem; text-align: center;
+  }
+  .big-avatar-stub {
+    width: 80px; height: 80px; background: var(--accent-pink); border-radius: 50%;
+    margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center;
+    font-family: 'Oswald', sans-serif; font-size: 1.8rem; color: #fff; font-weight: 700;
+  }
+  .swap-goals-box {
+    background: rgba(0,0,0,0.3); border: 1px dashed var(--border-subtle);
+    border-radius: var(--radius-md); padding: 1rem; margin: 1.5rem 0; text-align: left;
+  }
+  .swap-goals-box h4 { font-size: 0.85rem; color: var(--main-volt); margin-bottom: 0.5rem; }
+  .swap-goals-box ul { list-style: none; font-size: 0.85rem; display: flex; flex-direction: column; gap: 0.4rem; }
+  .swap-goals-box ul li { display: flex; align-items: center; gap: 6px; }
+
+  /* FOCUS POMODORO ARCHITECTURE */
+  .focus-station-grid {
+    display: grid; grid-template-columns: 2fr 1.2fr; gap: 2rem;
+  }
+  .pomodoro-engine-card {
+    background: var(--bg-card); border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg); padding: 3rem; text-align: center;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .timer-display {
+    font-family: 'Oswald', sans-serif; font-size: 5.5rem; font-weight: 700;
+    color: var(--main-volt); line-height: 1; margin-bottom: 1rem; letter-spacing: -2px;
+  }
+  .timer-controls { display: flex; gap: 1rem; margin-bottom: 2rem; }
+  .btn-timer {
+    background: transparent; border: 1px solid var(--border-subtle); color: #fff;
+    font-family: 'Oswald', sans-serif; text-transform: uppercase; font-size: 0.9rem;
+    padding: 0.5rem 1.5rem; border-radius: var(--radius-sm); cursor: pointer; transition: var(--transition);
+  }
+  .btn-timer.start-run { background: var(--tertiary-red); border-color: var(--tertiary-red); }
+  .btn-timer:hover { opacity: 0.9; }
+
+  .online-users-list { display: flex; flex-direction: column; gap: 0.75rem; }
+  .user-online-row {
+    display: flex; align-items: center; gap: 0.75rem; font-size: 0.85rem;
+  }
+  .status-dot-pulse {
+    width: 8px; height: 8px; background: var(--main-volt); border-radius: 50%;
+    box-shadow: 0 0 8px var(--main-volt);
+  }
+
+  /* CHALLENGES TRACKER ARCHITECTURE */
+  .challenges-matrix { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+  .challenge-node-card {
+    background: var(--bg-card); border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg); padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .challenge-progress-track {
+    background: rgba(0,0,0,0.3); height: 6px; border-radius: 3px; overflow: hidden; margin: 1rem 0;
+  }
+  .challenge-progress-fill { height: 100%; background: var(--accent-pink); width: 45%; }
+
+  /* SUCCESS & STORIES TILES */
+  .story-waterfall-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+  .story-card-node {
+    background: var(--bg-card); border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg); padding: 1.5rem;
+  }
+  .story-metrics-badge {
+    display: inline-block; background: rgba(242, 82, 186, 0.1); color: var(--accent-pink);
+    font-family: 'Oswald', sans-serif; font-size: 0.75rem; padding: 2px 8px; border-radius: 4px; margin-bottom: 1rem;
+    text-transform: uppercase;
+  }
+
+  /* MODERATED LOUNGES SECTOR */
+  .lounges-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+  .lounge-gate-card {
+    background: linear-gradient(135deg, #120e1a 0%, #07050a 100%);
+    border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.5rem;
+    text-align: center; transition: var(--transition);
+  }
+  .lounge-gate-card:hover { border-color: rgba(255,255,255,0.15); transform: translateY(-2px); }
+  .lounge-giant-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+
+  /* UPSELL SYSTEM MONETIZATION PRICING SYSTEM */
+  .pricing-matrix-row {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 2rem;
+  }
+  .pricing-tier-box {
+    background: var(--bg-card); border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg); padding: 2rem; display: flex; flex-direction: column; justify-content: space-between;
+    position: relative;
+  }
+  .pricing-tier-box.popular-glow { border: 2px solid var(--accent-pink); }
+  .tier-header h3 { font-size: 1.4rem; color: #fff; margin-bottom: 0.25rem; }
+  .tier-price-tag { font-family: 'Oswald', sans-serif; font-size: 2.2rem; font-weight: 700; color: var(--main-volt); margin: 1rem 0; }
+  .tier-features-list { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 2rem; }
+  .tier-features-list li { display: flex; align-items: center; gap: 8px; }
+  .tier-features-list li::before { content: '✓'; color: var(--accent-pink); font-weight: 700; }
+
+  /* MOBILE RESPONSIVE ADAPTATIONS - PURE ARCHITECTURE OVERRIDES */
+  @media (max-width: 960px) {
+    nav { padding: 0 1rem; }
+    .nav-links { display: none; } /* Handled through app navigation channels or layout */
+    .app-container { flex-direction: column; }
+    .sidebar-panel {
+      width: 100%; height: auto; position: static;
+      flex-direction: row; overflow-x: auto; padding: 0.75rem 1rem;
+      border-right: none; border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap; scrollbar-width: none;
+    }
+    .sidebar-panel::-webkit-scrollbar { display: none; }
+    .sidebar-btn { width: auto; padding: 0.5rem 1rem; font-size: 0.8rem; }
+    .sidebar-badge { display: none; }
+    
+    .feed-layout, .focus-station-grid, .buddy-matching-layout { grid-template-columns: 1fr; }
+    .groups-grid, .story-waterfall-grid, .lounges-grid, .pricing-matrix-row { grid-template-columns: 1fr; }
+    .workspace-topbar { padding: 0 1rem; }
+    .view-panel { padding: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">Uni<span>solved</span></a>
+  <div class="nav-links">
+    <a href="index.html">Dashboard</a>
+    <a href="youtube-hub.html">YouTube Hub</a>
+    <a href="stationery.html">Stationery Store</a>
+    <a href="templates.html">Templates</a>
+    <a href="library.html">Library</a>
+    <a href="lounge.html" class="active">Accountability</a>
+    <a href="index.html#analyzer-portal" class="btn-nav">Launch Engine</a>
+  </div>
+</nav>
+
+<div class="app-container">
+  
+  <aside class="sidebar-panel">
+    <button class="sidebar-btn active" onclick="switchLoungeChannel('feed-channel', this)">
+      💬 Timeline Feed
+    </button>
+    <button class="sidebar-btn" onclick="switchLoungeChannel('groups-channel', this)">
+      👥 Study Pods <span class="sidebar-badge">4 Active</span>
+    </button>
+    <button class="sidebar-btn" onclick="switchLoungeChannel('buddies-channel', this)">
+      🤝 Buddy Match
+    </button>
+    <button class="sidebar-btn" onclick="switchLoungeChannel('challenges-channel', this)">
+      🏆 Habit Goals
+    </button>
+    <button class="sidebar-btn" onclick="switchLoungeChannel('stories-channel', this)">
+      ✨ Success Walls
+    </button>
+    <button class="sidebar-btn" onclick="switchLoungeChannel('lounges-channel', this)">
+      🛡️ Safe Lounges
+    </button>
+    <button class="sidebar-btn" onclick="switchLoungeChannel('premium-channel', this)" style="color: var(--main-volt);">
+      ⚡ Upgrade Communities
+    </button>
+  </aside>
+
+  <main class="workspace-wrapper">
+    
+    <div class="workspace-topbar">
+      <div class="search-wrapper">
+        <input type="text" class="topbar-search" placeholder="Search members, modules, or support pods within accountability lounge...">
+      </div>
+      <div class="topbar-actions">
+        <button class="notification-bell-btn" onclick="alert('System Notifications:\n\n1. Pod [Econ Warriors] auto-posted the weekly task checklist prompt.\n2. Your Buddy Partner reviewed your Monday progress check-in.')">🔔</button>
+        <button class="btn-create-post" onclick="focusComposeBox()">Create Post</button>
+      </div>
+    </div>
+
+    <section id="feed-channel" class="view-panel active">
+      <div class="feed-layout">
+        
+        <div>
+          <div class="quick-compose-card">
+            <textarea id="main-compose-area" class="compose-textarea" placeholder="Log a win, announce a study schedule roadblock, upload a progress screen, or post a prayer request..."></textarea>
+            <div class="compose-toolbar">
+              <div class="media-attach-triggers">
+                <button class="attach-btn" onclick="alert('Upload study logs, desk setup snapshots, or execution metrics.')">📸 Photo</button>
+                <button class="attach-btn" onclick="alert('Record mic session updates for group logs.')">🎙️ Voice Note</button>
+                <button class="attach-btn" onclick="flagPostType('PRAYER')">🙏 Prayer Request</button>
+              </div>
+              <button class="btn-create-post" style="background: var(--main-volt); color: var(--text-dark);" onclick="injectCustomPost()">Publish Post</button>
+            </div>
+          </div>
+
+          <div class="feed-timeline" id="timeline-posts-target">
+            <div class="post-card">
+              <div class="post-header">
+                <div class="post-author-block">
+                  <div class="author-avatar-stub" style="background: var(--accent-purple);">BM</div>
+                  <div class="author-meta">
+                    <h4>Brandon M. <span class="tag-pill">Admin</span></h4>
+                    <p>Pretoria Hub · 2 hours ago</p>
+                  </div>
+                </div>
+              </div>
+              <div class="post-body-text">
+                Mid-semester crunch is hitting hard, balancing agency design work, curriculum builds, and core university engineering modules all at once. Remember: value creation isn't built on sleepless loops, it's built on structured discipline. Let's conquer the weekly targets.
+              </div>
+              <div class="prayer-request-box">
+                "Weekly Focus Strategy: Lord, grant clarity to map these module parameters cleanly and execution fortitude to follow through without losing focus."
+              </div>
+              <div class="post-actions-row">
+                <button class="action-reaction-btn active" onclick="this.classList.toggle('active')">🔥 Encourage (24)</button>
+                <button class="action-reaction-btn" onclick="alert('Opening comment thread...')">💬 Reply Thread (5)</button>
+              </div>
+            </div>
+
+            <div class="post-card">
+              <div class="post-header">
+                <div class="post-author-block">
+                  <div class="author-avatar-stub" style="background: var(--accent-pink);">NT</div>
+                  <div class="author-meta">
+                    <h4>Nolwazi T. <span class="tag-pill">Horticulture</span></h4>
+                    <p>Cape Town Pod · 5 hours ago</p>
+                  </div>
+                </div>
+              </div>
+              <div class="post-body-text">
+                Just completed my daily 3-hour deep focus block on soil pathology and structural crop management. The Pomodoro timer in the lounge kept me locked in. Uploading my tracking layout snapshot here!
+              </div>
+              <div class="post-media-attachment-stub">
+                📊 Attached: Screen_Pathology_Log_May19.png (Validated via Focus Room)
+              </div>
+              <div class="post-actions-row">
+                <button class="action-reaction-btn" onclick="this.classList.toggle('active')">🔥 Encourage (18)</button>
+                <button class="action-reaction-btn" onclick="alert('Opening comment thread...')">💬 Reply Thread (2)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="feed-sidebar-widgets">
+          <div class="widget-card">
+            <h3>Lounge Leaderboard</h3>
+            <div class="leaderboard-list">
+              <div class="leaderboard-row">
+                <div class="leaderboard-user"><span class="rank-num">01</span><span>Brandon M.</span></div>
+                <span class="points-badge">2,450 pts</span>
+              </div>
+              <div class="leaderboard-row">
+                <div class="leaderboard-user"><span class="rank-num">02</span><span>Nolwazi T.</span></div>
+                <span class="points-badge">2,110 pts</span>
+              </div>
+              <div class="leaderboard-row">
+                <div class="leaderboard-user"><span class="rank-num">03</span><span>Sipho K. (Wits)</span></div>
+                <span class="points-badge">1,980 pts</span>
+              </div>
+              <div class="leaderboard-row">
+                <div class="leaderboard-user"><span class="rank-num">04</span><span>Elena R. (CPUT)</span></div>
+                <span class="points-badge">1,850 pts</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="widget-card" style="background: linear-gradient(135deg, #1d0f2b 0%, #120e1a 100%); border-color: var(--accent-pink);">
+            <h3>Daily Spark Motivation</h3>
+            <p style="font-size: 0.85rem; font-style: italic; color: #f6e8ff; line-height: 1.5;">
+              "Do not grow weary in doing good, for at the proper time we will reap a harvest if we do not give up." — Galatians 6:9. Keep your academic execution clean today!
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section id="groups-channel" class="view-panel">
+      <h2 class="section-headline">Accountability Study Pods</h2>
+      <p class="section-subtext">Automated and manually joined micro-networks (4-8 members) tracking identical module paths.</p>
+      
+      <div class="groups-grid">
+        <div class="group-vault-card">
+          <div class="group-meta-header">
+            <div class="group-cluster-tags">
+              <span class="cluster-pill">Commerce</span>
+              <span class="cluster-pill">Mohr Economics</span>
+            </div>
+          </div>
+          <h3>Econ Season Warriors (Pod #12)</h3>
+          <p>Targeting first-year South African macro/micro economic frameworks and Pearson module sets.</p>
+          <div class="streak-counter-bar">
+            <span>Group Streak Engine:</span>
+            <span class="streak-days">🔥 14 Days Active</span>
+          </div>
+          <div class="group-prompts-tray">
+            <h4>Auto Weekly Prompt Trigger:</h4>
+            <div class="prompt-text-node">“What are your top 3 fiscal theory tasks this week? Submit screenshots below.”</div>
+          </div>
+          <button class="btn-action-primary" onclick="alert('Accessing Pod #12 Workspace and shared repository boards...')">Enter Pod Workspace</button>
+        </div>
+
+        <div class="group-vault-card">
+          <div class="group-meta-header">
+            <div class="group-cluster-tags">
+              <span class="cluster-pill">Working Students</span>
+              <span class="cluster-pill">Part-Time</span>
+            </div>
+          </div>
+          <h3>Night Shift Masters (Pod #04)</h3>
+          <p>Dedicated to corporate workers and startup co-founders balancing system deployment and degrees.</p>
+          <div class="streak-counter-bar">
+            <span>Group Streak Engine:</span>
+            <span class="streak-days">🔥 8 Days Active</span>
+          </div>
+          <div class="group-prompts-tray">
+            <h4>Auto Weekly Prompt Trigger:</h4>
+            <div class="prompt-text-node">“How did you balance professional agency execution loops with assignment study blocks this week?”</div>
+          </div>
+          <button class="btn-action-primary" onclick="alert('Accessing Pod #04 Workspace...')">Enter Pod Workspace</button>
+        </div>
+
+        <div class="group-vault-card">
+          <div class="group-meta-header">
+            <div class="group-cluster-tags">
+              <span class="cluster-pill">Theology & Ministry</span>
+              <span class="cluster-pill">Faith Focused</span>
+            </div>
+          </div>
+          <h3>Ministry & Academics Core (Pod #09)</h3>
+          <p>Integrating scripture reflections, time management methods, and structural theological studies.</p>
+          <div class="streak-counter-bar">
+            <span>Group Streak Engine:</span>
+            <span class="streak-days">🔥 22 Days Active</span>
+          </div>
+          <div class="group-prompts-tray">
+            <h4>Auto Weekly Prompt Trigger:</h4>
+            <div class="prompt-text-node">“Share your morning quiet time setup and tracking priorities for current assignment modules.”</div>
+          </div>
+          <button class="btn-action-primary" onclick="alert('Accessing Pod #09 Workspace...')">Enter Pod Workspace</button>
+        </div>
+
+        <div class="group-vault-card premium-glow">
+          <div class="premium-ribbon-tag">Premium Pod</div>
+          <div class="group-meta-header">
+            <div class="group-cluster-tags">
+              <span class="cluster-pill">Engineering Matrix</span>
+              <span class="cluster-pill">CPUT / WITS</span>
+            </div>
+          </div>
+          <h3>Fulton Concrete Elite Pod</h3>
+          <p>High-tier structural material computation focus. Micro-reviews and template blueprints.</p>
+          <div class="streak-counter-bar">
+            <span>Group Streak Engine:</span>
+            <span class="streak-days" style="color: var(--main-volt);">⚡ UNLIMITED SPACE</span>
+          </div>
+          <div class="group-prompts-tray">
+            <h4>Auto Weekly Prompt Trigger:</h4>
+            <div class="prompt-text-node">“Submit your calculated load tolerance metrics data log for mutual alignment check.”</div>
+          </div>
+          <button class="btn-action-primary" style="background: var(--main-volt); color: var(--text-dark);" onclick="alert('Redirecting to secure premium community tier onboarding loop...')">Unlock Premium Access</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="buddies-channel" class="view-panel">
+      <h2 class="section-headline">1-on-1 Buddy Matching Node</h2>
+      <p class="section-subtext">Direct accountability partner matching system to swap weekly priorities and execute checks.</p>
+      
+      <div class="buddy-matching-layout">
+        <div class="buddy-profile-card">
+          <div class="big-avatar-stub">NT</div>
+          <h3>Nolwazi Thanjekwayo</h3>
+          <p style="color: var(--main-volt); font-size: 0.85rem; font-family: 'Oswald'; margin-bottom: 1rem;">CURRENT PARTNER</p>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">Balancing Horticulture modules, business assets scaling, and structured gym execution.</p>
+          
+          <div class="swap-goals-box">
+            <h4>Nolwazi's Core Targets:</h4>
+            <ul>
+              <li>▪ Finish soil composition chapter review</li>
+              <li>▪ Scale active agency operations tracking</li>
+              <li>▪ Complete 4 intense morning workouts</li>
+            </ul>
+          </div>
+          <button class="btn-action-primary" onclick="alert('Opening secure chat channel to check goal verification details...')">Ping Accountable Sync</button>
+        </div>
+
+        <div class="focus-station-grid" style="grid-template-columns: 1fr; gap: 1.5rem;">
+          <div class="widget-card" style="height: 100%; display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <h3 style="border:none; margin-bottom:0.5rem;">Virtual Co-Working Focus Room</h3>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1.5rem;">Simultaneous live execution tracker with simple interval timers.</p>
+              
+              <div class="pomodoro-engine-card">
+                <div class="timer-display" id="pomodoro-digits">25:00</div>
+                <div class="timer-controls">
+                  <button class="btn-timer start-run" id="timer-trigger-btn" onclick="togglePomodoroEngine()">Start Block</button>
+                  <button class="btn-timer" onclick="resetPomodoroEngine()">Reset</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top: 1.5rem;">
+              <h4 style="font-family:'Oswald'; font-size:0.85rem; margin-bottom:0.75rem; text-transform:uppercase; color:var(--text-muted);">Who's Online Executing Now:</h4>
+              <div class="online-users-list">
+                <div class="user-online-row">
+                  <div class="status-dot-pulse"></div>
+                  <span>Brandon Makanza (You) — Logging Engineering Specs</span>
+                </div>
+                <div class="user-online-row">
+                  <div class="status-dot-pulse"></div>
+                  <span>Nolwazi Thanjekwayo — Reviewing Plant Pathology</span>
+                </div>
+                <div class="user-online-row">
+                  <div class="status-dot-pulse"></div>
+                  <span>Sipho K. — Coding Python Algorithms</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="challenges-channel" class="view-panel">
+      <h2 class="section-headline">Active Habit Challenges</h2>
+      <p class="section-subtext">Lightly gamified thematic habit targets optimized to eliminate student procrastination loops.</p>
+      
+      <div class="challenges-matrix">
+        <div class="challenge-node-card">
+          <div>
+            <span class="cluster-pill" style="background: rgba(242,73,87,0.1); color: var(--tertiary-red);">30-Day Matrix</span>
+            <h3 style="margin: 0.5rem 0 0.25rem; font-size: 1.2rem;">No All-Nighter Streak</h3>
+            <p style="font-size: 0.8rem; color: var(--text-muted);">Lock your assignments in early via the planner to protect sleep loops.</p>
+          </div>
+          <div>
+            <div class="challenge-progress-track"><div class="challenge-progress-fill" style="width: 75%; background: var(--tertiary-red);"></div></div>
+            <div style="display:flex; justify-content:space-between; font-size:0.75rem; font-family:'Oswald';">
+              <span>Day 22 / 30 Secured</span>
+              <span style="color: var(--main-volt);">75% Done</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="challenge-node-card">
+          <div>
+            <span class="cluster-pill" style="background: rgba(228,242,119,0.1); color: var(--main-volt);">Daily Habit</span>
+            <h3 style="margin: 0.5rem 0 0.25rem; font-size: 1.2rem;">Morning Quiet Time</h3>
+            <p style="font-size: 0.8rem; color: var(--text-muted);">Devote initial morning energy to scripture, prayer, and absolute mental clarity.</p>
+          </div>
+          <div>
+            <div class="challenge-progress-track"><div class="challenge-progress-fill" style="width: 90%; background: var(--main-volt);"></div></div>
+            <div style="display:flex; justify-content:space-between; font-size:0.75rem; font-family:'Oswald';">
+              <span>Day 27 / 30 Secured</span>
+              <span style="color: var(--main-volt);">90% Done</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="challenge-node-card">
+          <div>
+            <span class="cluster-pill" style="background: rgba(242,82,186,0.1); color: var(--accent-pink);">Exam Phase</span>
+            <h3 style="margin: 0.5rem 0 0.25rem; font-size: 1.2rem;">Exam Season Warriors</h3>
+            <p style="font-size: 0.8rem; color: var(--text-muted);">Log 3 hours of highly focused study vault alignment blocks daily.</p>
+          </div>
+          <div>
+            <div class="challenge-progress-track"><div class="challenge-progress-fill" style="width: 40%; background: var(--accent-pink);"></div></div>
+            <div style="display:flex; justify-content:space-between; font-size:0.75rem; font-family:'Oswald';">
+              <span>Day 6 / 15 Secured</span>
+              <span style="color: var(--main-volt);">40% Done</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="stories-channel" class="view-panel">
+      <h2 class="section-headline">Motivation Wall & Transformation Files</h2>
+      <p class="section-subtext">True accounts of students shifting from overwhelming workloads to systematic academic execution.</p>
+      
+      <div class="story-waterfall-grid">
+        <div class="story-card-node">
+          <span class="story-metrics-badge">From Overwhelmed to On Top</span>
+          <h3 style="margin-bottom: 0.5rem; text-transform:none;">"From Chaos to Systems Blueprint" — Brandon's Path</h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 1rem;">
+            "Juggling corporate strategic design accounts, launching tech business platforms, and running academic modules left me totally disorganized. The turning point was implementing precise time blocking, automated prompt verification, and peer accountability frameworks. My grades increased steadily from sub-60s straight into consistent distinction tracks."
+          </p>
+          <span style="font-family:'Oswald'; font-size:0.75rem; color:var(--main-volt);">ENGINEERING / COMMERCE HUB FOCUS</span>
+        </div>
+
+        <div class="story-card-node">
+          <span class="story-metrics-badge">Ministry + Academics Synergy</span>
+          <h3 style="margin-bottom: 0.5rem; text-transform:none;">"Sustaining Faith & Academic Distinctions Simultaneously"</h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 1rem;">
+            "As a full-time theology and health sciences tracks student, finding hours for deep library synthesis felt impossible. Joining an accountability study pod with automatic tracking check-ins completely re-engineered my weeks. I protected my faith commitments while mapping high distinctions across pathology texts."
+          </p>
+          <span style="font-family:'Oswald'; font-size:0.75rem; color:var(--main-volt);">HEALTH SCIENCES / INDEPENDENT POD</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="lounges-channel" class="view-panel">
+      <h2 class="section-headline">Safe Peer Support Spaces</h2>
+      <p class="section-subtext">Completely moderated rooms centered on kindness, mutual support, and student mental health protection.</p>
+      
+      <div class="lounges-grid">
+        <div class="lounge-gate-card">
+          <div class="lounge-giant-icon">🙏</div>
+          <h3>Prayer & Encouragement</h3>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin:0.5rem 0 1.5rem;">Share urgent prayer requests, find faith-integrated focus prompts, and elevate student spirits.</p>
+          <button class="btn-action-primary" onclick="alert('Entering Prayer & Encouragement Hub...')">Enter Room</button>
+        </div>
+
+        <div class="lounge-gate-card">
+          <div class="lounge-giant-icon">💼</div>
+          <h3>Working Students Lounge</h3>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin:0.5rem 0 1.5rem;">Systems and strategies for those coordinating active professional jobs alongside academic tracks.</p>
+          <button class="btn-action-primary" onclick="alert('Entering Working Students Lounge...')">Enter Room</button>
+        </div>
+
+        <div class="lounge-gate-card">
+          <div class="lounge-giant-icon">🧠</div>
+          <h3>Burnout & Mental Support</h3>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin:0.5rem 0 1.5rem;">Non-clinical safe peer space providing light mental de-compression logs and helpful links.</p>
+          <button class="btn-action-primary" onclick="alert('Entering Burnout Support Core...')">Enter Room</button>
+        </div>
+      </div>
+
+      <div style="background: rgba(242,73,87,0.05); border: 1px dashed var(--tertiary-red); padding: 1.5rem; border-radius: var(--radius-lg); margin-top: 2rem;">
+        <h4 style="font-family:'Oswald'; color:var(--tertiary-red); margin-bottom:0.5rem; text-transform:uppercase;">Community Security Directives:</h4>
+        <p style="font-size:0.85rem; color:var(--text-muted); line-height: 1.5;">
+          Absolute kindness and mutual respect are non-negotiable within this console. Plagiarism, direct assessment answer trades, or systemic toxicity will trigger an automatic account block. Maintain structural integrity.
+        </p>
+      </div>
+    </section>
+
+    <section id="premium-channel" class="view-panel">
+      <h2 class="section-headline" style="color: var(--main-volt);">Scale Your Accountability Network</h2>
+      <p class="section-subtext">Unlock premium pods, advanced partner configuration options, and prize sweepstakes entries.</p>
+      
+      <div class="pricing-matrix-row">
+        <div class="pricing-tier-box">
+          <div class="tier-header">
+            <h3>Standard Network</h3>
+            <p style="font-size:0.8rem; color:var(--text-muted);">Essential entry node</p>
+            <div class="tier-price-tag">R0 <span style="font-size:1rem; color:var(--text-muted);">/ forever</span></div>
+          </div>
+          <ul class="tier-features-list">
+            <li>Access to public timeline feed</li>
+            <li>Join 1 standard study pod</li>
+            <li>Basic daily habit tracking</li>
+          </ul>
+          <button class="btn-action-primary" style="background:transparent; border: 1px solid var(--border-subtle); color:#fff;" onclick="alert('Current Tier Active')">Active Node</button>
+        </div>
+
+        <div class="pricing-tier-box popular-glow">
+          <div class="premium-ribbon-tag" style="background:var(--accent-pink); color:#fff;">Best Tier</div>
+          <div class="tier-header">
+            <h3>Premium Lounge</h3>
+            <p style="font-size:0.8rem; color:var(--accent-pink);">Complete synergy system</p>
+            <div class="tier-price-tag">R59 <span style="font-size:1rem; color:var(--text-muted);">/ month</span></div>
+          </div>
+          <ul class="tier-features-list">
+            <li>Unlimited micro study pods</li>
+            <li>Priority 1-on-1 buddy pairings</li>
+            <li>Access to exclusive premium pods</li>
+            <li>Ad-free focused interface</li>
+            <li>Bi-weekly stationery & asset prizes</li>
+          </ul>
+          <button class="btn-action-primary" style="background:var(--accent-pink);" onclick="alert('Connecting payment loop gateway for Premium Lounge upgrade...')">Provision Premium Access</button>
+        </div>
+
+        <div class="pricing-tier-box">
+          <div class="tier-header">
+            <h3>Lifetime Vault</h3>
+            <p style="font-size:0.8rem; color:var(--text-muted);">Unrestricted permanent asset</p>
+            <div class="tier-price-tag">R499 <span style="font-size:1rem; color:var(--text-muted);">/ once-off</span></div>
+          </div>
+          <ul class="tier-features-list">
+            <li>Lifetime community lounge clearing</li>
+            <li>All premium features unlocked</li>
+            <li>Permanent VIP badge profile marker</li>
+            <li>Direct link matching priority</li>
+          </ul>
+          <button class="btn-action-primary" style="background:var(--main-volt); color:var(--text-dark);" onclick="alert('Connecting payment loop gateway for Lifetime Vault access...')">Purchase Lifetime Node</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer style="background:#000; color:var(--text-muted); padding:3rem; text-align:center; border-top:1px solid var(--border-subtle); margin-top:auto; width:100%;">
+  <p style="font-size:0.85rem; font-family:'Oswald'; text-transform:uppercase; letter-spacing:0.05em;">© 2026 Unisolved System Operations · Peer Accountability Networks & Strategic Action Hubs</p>
+</footer>
+
+<script>
+// LOUNGE SIDEBAR LINK CONTROLLER STRATEGY
+function switchLoungeChannel(targetChannelId, clickedBtn) {
+  // Reset all panels to hidden state
+  const panels = document.querySelectorAll('.view-panel');
+  panels.forEach(panel => panel.classList.remove('active'));
+  
+  // Clear active sidebar buttons
+  const buttons = document.querySelectorAll('.sidebar-btn');
+  buttons.forEach(btn => btn.classList.remove('active'));
+  
+  // Target requested elements
+  document.getElementById(targetChannelId).classList.add('active');
+  clickedBtn.classList.add('active');
+  
+  // Scroll interface up smoothly on desktop configuration changes
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function focusComposeBox() {
+  switchLoungeChannel('feed-channel', document.querySelector('.sidebar-btn'));
+  document.getElementById('main-compose-area').focus();
+}
+
+// SIMULATE INJECTING POST CAPABILITY VIA ARRAY VECTORING
+let currentPostThemeFlag = "GENERAL";
+
+function flagPostType(themeType) {
+  currentPostThemeFlag = themeType;
+  alert(`Post classification set to: [${themeType}]. System will format content blocks cleanly upon publication.`);
+}
+
+function injectCustomPost() {
+  const textField = document.getElementById('main-compose-area');
+  const userText = textField.value.trim();
+  
+  if(!userText) {
+    alert("Compose box contains empty buffer strings. Input text before publishing.");
+    return;
+  }
+  
+  const postTimelineNode = document.getElementById('timeline-posts-target');
+  const customCard = document.createElement('div');
+  customCard.className = "post-card";
+  
+  let formattedAddonBox = "";
+  if(currentPostThemeFlag === "PRAYER") {
+    formattedAddonBox = `<div class="prayer-request-box">"Prayer Request Log: ${userText}"</div>`;
+  }
+  
+  customCard.innerHTML = `
+    <div class="post-header">
+      <div class="post-author-block">
+        <div class="author-avatar-stub" style="background: var(--main-volt); color: var(--text-dark);">U</div>
+        <div class="author-meta">
+          <h4>Anonymous Scholar <span class="tag-pill">Member</span></h4>
+          <p>Active Lounge Node · Just Now</p>
+        </div>
+      </div>
+    </div>
+    <div class="post-body-text">${userText}</div>
+    ${formattedAddonBox}
+    <div class="post-actions-row">
+      <button class="action-reaction-btn active" onclick="this.classList.toggle('active')">🔥 Encourage (1)</button>
+      <button class="action-reaction-btn" onclick="alert('Opening comment thread...')">💬 Reply Thread (0)</button>
+    </div>
+  `;
+  
+  postTimelineNode.insertBefore(customCard, postTimelineNode.firstChild);
+  textField.value = "";
+  currentPostThemeFlag = "GENERAL";
+  alert("Post deployed to active accountability network timeline stream.");
+}
+
+// SIMPLE POMODORO ROOM COUNTDOWN TIMER OPERATIONS
+let pomodoroTimerReference = null;
+let timerSecondsCount = 1500; // 25 minutes default setting
+let isTimerRunning = false;
+
+function togglePomodoroEngine() {
+  const triggerBtn = document.getElementById('timer-trigger-btn');
+  
+  if(isTimerRunning) {
+    // Pause execution loop
+    clearInterval(pomodoroTimerReference);
+    isTimerRunning = false;
+    triggerBtn.textContent = "Resume Block";
+    triggerBtn.style.background = "var(--main-volt)";
+    triggerBtn.style.color = "var(--text-dark)";
+  } else {
+    // Activate countdown loop stream
+    isTimerRunning = true;
+    triggerBtn.textContent = "Pause Block";
+    triggerBtn.style.background = "var(--tertiary-red)";
+    triggerBtn.style.color = "#fff";
+    
+    pomodoroTimerReference = setInterval(() => {
+      timerSecondsCount--;
+      renderTimerDigits();
+      
+      if(timerSecondsCount <= 0) {
+        clearInterval(pomodoroTimerReference);
+        alert("FOCUS BLOCK SECURED:\n\nExcellent execution. Log 50 points to your leaderboard profile vector and take a short break.");
+        resetPomodoroEngine();
+      }
+    }, 1000);
+  }
+}
+
+function resetPomodoroEngine() {
+  clearInterval(pomodoroTimerReference);
+  isTimerRunning = false;
+  timerSecondsCount = 1500;
+  renderTimerDigits();
+  const triggerBtn = document.getElementById('timer-trigger-btn');
+  triggerBtn.textContent = "Start Block";
+  triggerBtn.style.background = "var(--tertiary-red)";
+  triggerBtn.style.color = "#fff";
+}
+
+function renderTimerDigits() {
+  const minutes = Math.floor(timerSecondsCount / 60);
+  const seconds = timerSecondsCount % 60;
+  document.getElementById('pomodoro-digits').textContent = 
+    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+}
+</script>
+</body>
+</html>
